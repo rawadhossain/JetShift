@@ -1,8 +1,9 @@
 # python src/train.py efn            (paper scale: 9M train, 1M val, 3.8M test, 30 epochs)
 # Mirrors the official train.py: Adam with a fixed lr, batch 256, weighted BCE, and the
 # best-val-loss weights are the ones used for testing (its only callback is ModelCheckpoint).
-# Everything goes to $DATA_DIR, nothing to the repo. Resumes from last.pt after a crash.
-import argparse, json, os, subprocess, time
+# Everything goes to $DATA_DIR, nothing to the repo. Resumes from last.pt after a crash,
+# and only with the settings the run started with (D31).
+import argparse, json, os, random, subprocess, sys, time
 from pathlib import Path
 import numpy as np
 import torch
@@ -48,20 +49,63 @@ tag = a.tag or f"{a.kind}_{a.train}f_s{a.seed}"
 out = root / "runs" / tag
 out.mkdir(parents=True, exist_ok=True)
 
+
+def save(path, write):  # temp file then rename, so a kill mid-write leaves the old one whole
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "wb") as f:
+        write(f); f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def done():  # read off hist, so it still works after a resume
+    stalled = a.patience and hist and len(hist) - 1 - np.argmin([h["val_loss"] for h in hist]) >= a.patience
+    return len(hist) >= a.epochs or bool(stalled)
+
+
+def save_history():
+    save(out / "history.json", lambda f: f.write(json.dumps(hist, indent=1).encode()))
+
+
 torch.manual_seed(a.seed)
 torch.backends.cuda.matmul.allow_tf32 = False  # strict fp32, like the Keras reference
-torch.cuda.set_per_process_memory_fraction(0.6)  # the last crash was VRAM exhaustion
 model, lr = models.build(a.kind, **inputs)
+
+cfg = {k: v for k, v in vars(a).items() if k != "tag"} | {"lr": lr}
+# our own file; the numpy RNG state does not pass weights_only
+ck = torch.load(out / "last.pt", weights_only=False) if (out / "last.pt").exists() else None
+if ck and "config" not in ck:
+    sys.exit(f"{tag}: last.pt has no saved settings (older train.py), not resuming it")
+saved = [ck["config"]] if ck else []
+if (out / "config.json").exists():  # also covers a crash before the first last.pt
+    saved.append(json.loads((out / "config.json").read_text()))
+for old in saved:
+    diff = ", ".join(f"{k} (saved {old.get(k)}, now {cfg.get(k)})" for k in sorted(old.keys() | cfg.keys()) if old.get(k) != cfg.get(k))
+    if diff:
+        sys.exit(f"{tag}: settings differ from the saved run: {diff}")
+hist, best = (ck["hist"], ck["best"]) if ck else ([], float("inf"))
+if not ck and (out / "history.json").exists():  # copied back from Colab without last.pt
+    hist = json.loads((out / "history.json").read_text())
+    if not done():
+        sys.exit(f"{tag}: history.json but no last.pt, not starting over")
+if hist and done():
+    if not (out / "history.json").exists():  # killed right after the last epoch
+        save_history()
+    print(tag, "already finished")
+    sys.exit()
+if not (out / "config.json").exists():
+    save(out / "config.json", lambda f: f.write(json.dumps(cfg, indent=1).encode()))
+
+torch.cuda.set_per_process_memory_fraction(0.6)  # the last crash was VRAM exhaustion
 model.cuda()
 cmodel = torch.compile(model, dynamic=False)  # training only; same weights, eval stays eager
 opt = torch.optim.Adam(model.parameters(), lr=lr, eps=1e-7)  # Keras default eps
-hist, best, epoch0 = [], float("inf"), 0
-if (out / "last.pt").exists():
-    ck = torch.load(out / "last.pt")
-    old, new = ck["model"].get("inputs"), model.state_dict().get("inputs")
-    assert old is None or torch.equal(old.cpu(), new.cpu()), "checkpoint was trained with other inputs"
+if ck:
     model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"])
-    hist, best, epoch0 = ck["hist"], ck["best"], len(ck["hist"])
+    # file order needs no state: it is seeded by seed and epoch number
+    torch.set_rng_state(ck["rng"]["torch"].cpu())
+    torch.cuda.set_rng_state_all([r.cpu() for r in ck["rng"]["cuda"]])
+    np.random.set_state(ck["rng"]["numpy"])
+    random.setstate(ck["rng"]["python"])
 print(tag, sum(q.numel() for q in model.parameters()), "params", flush=True)
 
 
@@ -80,10 +124,8 @@ def gpu_temp():
     return int(q.stdout.split()[0])
 
 
-for ep in range(epoch0, a.epochs):
-    # read off hist, so it still works after a resume
-    if a.patience and hist and len(hist) - 1 - np.argmin([h["val_loss"] for h in hist]) >= a.patience:
-        break
+while not done():
+    ep = len(hist)
     model.train()
     t0, n, tot, gn, ls = time.time(), 0, 0.0, [], []
     for x, y, w, _ in data.iter_chunks(train, seed=a.seed * 1000 + ep, **inputs):
@@ -111,14 +153,18 @@ for ep in range(epoch0, a.epochs):
     print(hist[-1], flush=True)
     if vl < best:
         best = vl
-        torch.save(model.state_dict(), out / "best.pt")
-    torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), hist=hist, best=best), out / "last.pt")
-json.dump(hist, open(out / "history.json", "w"), indent=1)
+        save(out / "best.pt", lambda f: torch.save(model.state_dict(), f))
+    # best.pt goes first, so last.pt is never ahead of it
+    rng = dict(torch=torch.get_rng_state(), cuda=torch.cuda.get_rng_state_all(), numpy=np.random.get_state(), python=random.getstate())
+    state = dict(model=model.state_dict(), opt=opt.state_dict(), hist=hist, best=best, config=cfg, rng=rng)
+    save(out / "last.pt", lambda f: torch.save(state, f))
+save_history()
 
 model.load_state_dict(torch.load(out / "best.pt"))
 s, ys, pts = [], [], []
 for x, y, _, pt in data.iter_chunks(test, shuffle=False, **inputs):
     s.append(torch.sigmoid(predict(torch.from_numpy(x).cuda())).cpu().numpy()); ys.append(y); pts.append(pt)
 (root / "preds").mkdir(exist_ok=True)
-np.savez(root / "preds" / f"{tag}_test_nominal.npz", predictions=np.concatenate(s), labels=np.concatenate(ys), pt=np.concatenate(pts))
+save(root / "preds" / f"{tag}_test_nominal.npz",
+     lambda f: np.savez(f, predictions=np.concatenate(s), labels=np.concatenate(ys), pt=np.concatenate(pts)))
 print("saved test predictions", sum(map(len, s)), "jets")

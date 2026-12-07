@@ -59,3 +59,5 @@ D28. All evaluation scores (test_nominal and every variation set) are computed b
 D29. Track efficiency and fake-rate sets have no signal twins and only partial background twins. Stage 2 uses semi-paired values for eff and fake (background paired, each side's 50% threshold from its own signal); paired track values describe the matched-background subset. Official unpaired values are kept for the ATLAS comparison.
 
 D30. Decision rules amended before any Stage 2 result (see SPEC).
+
+D31 (2026-12-07). Stage 2 runs start only through `bash scripts/stage2.sh <tag>`, which holds every flag, so none are typed by hand. train.py stores the settings in config.json and last.pt, refuses to resume if any differ, and leaves a finished run alone. last.pt also holds the RNG states, so a resumed run repeats the uninterrupted one (bitwise on the CPU test and in a 2-epoch GPU kill test on the laptop; not checked on Colab). Every train_nominal file used (000-099) holds exactly 100,000 jets, so every run's cap is exactly 270M jets.
