@@ -19,7 +19,7 @@ def load(run):
         z = np.load(root / "preds" / f"{run}_{k}.npz")
         P["nominal" if k == "test_nominal" else k] = dict(y=z["labels"], s=z["predictions"], pt=z["pt"])
     sw = []
-    for fn in sorted((root / "raw").glob("test_nominal_[0-9]*.h5")):
+    for fn in sorted((root / "raw").glob("test_nominal_[0-9]*.h5"))[:38]:  # D14; paired.py uses them all
         with h5py.File(fn) as f:
             sw.append(f["EventInfo_mcEventWeights"][:, :10])  # calc.py uses nothing past column 9
     P["nominal"]["sw"] = np.concatenate(sw)
@@ -70,8 +70,11 @@ if __name__ == "__main__":
              (("point", point), ("boot", err), ("floor", floor), ("floorsd", floor_sd)) for k in point})
 
     def flag(k, i):  # SPEC rule 1
+        if no_floor(k):
+            return ">2 err, no floor" if point[k][i] > 2 * err[k][i] else "<2 err, no floor"
         return "resolved" if point[k][i] - floor[k][i] > 2 * err[k][i] else "not resolved"
 
+    mark = {"resolved": "*", ">2 err, no floor": "(>2 err)"}
     no_floor = lambda k: k in ("R50", "scale") or k.startswith(("sig_I", "sig_F", "bkg_I", "bkg_F"))
     print(f"{run}, {n} replicas, inclusive, in %")
     for k in point:
@@ -85,5 +88,7 @@ if __name__ == "__main__":
         print(f"{k} per pT bin, %: value +- boot [floor], * = resolved")
         for i in range(1, len(edges)):
             v, e, f = (100 * d[k][i] for d in (point, err, floor))
-            extra = "  (extrapolated)" if k == "sig_model" and i >= len(U.MODEL_EDGES) else ""
-            print(f"  {edges[i - 1]:4d}-{edges[i]:4d}  {v:6.2f} +- {e:5.2f} [{f:5.2f}] {'*' if flag(k, i) == 'resolved' else ''}{extra}")
+            extra = ""  # calc.py copies the 1150-1350 value into the next bin before extrapolating
+            if k == "sig_model" and i >= len(U.MODEL_EDGES):
+                extra = "  (copy of bin below)" if i == len(U.MODEL_EDGES) else "  (extrapolated)"
+            print(f"  {edges[i - 1]:4d}-{edges[i]:4d}  {v:6.2f} +- {e:5.2f} [{'  n/a' if no_floor(k) else f'{f:5.2f}'}] {mark.get(flag(k, i), '')}{extra}")

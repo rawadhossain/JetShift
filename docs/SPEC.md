@@ -42,6 +42,9 @@ Each component is |R_var / R_ref - 1|, computed on different jet samples, and th
 - **Noise floor (null test):** split a sample into two random halves, treat one as a "variation", and compute the component. For detector and background components use test_nominal halves; for signal modelling use ttbar_pythia halves (each half is half the real size, so this floor is conservative by about sqrt(2)).
 - **Pairing check:** whether variation sets contain the same events as test_nominal (event number plus jet pT/eta); if yes, use paired comparisons. Also check that no variation set overlaps the training files.
 - Bootstrap errors on every component.
+- **Paired detector components (D24):** Stage 2 comparisons use matched jets with a joint bootstrap; cluster sets and bias are paired, the track efficiency and fake sets only on background (semi-paired). A paired component is resolved if it exceeds twice its paired bootstrap error. Official unpaired values are kept for the ATLAS comparison.
+- **pT and scale (D25):** fjet_pt is not varied, so pT bins use nominal jet pT. Scale reweights the same jets, has no noise floor and is judged by its bootstrap error.
+- **Gate (D26):** passed for PFN, total 35.4 ± 1.1% vs ATLAS 36.4%, 11 of 14 pT bins agree.
 
 Any input restriction used in training (Exp B) is applied identically to every evaluation set.
 
@@ -69,8 +72,8 @@ About 9 runs, roughly 9–10 GPU-hours. Measured speed: PFN ~33k jets/s on Colab
 
 Fixed before any Stage 2 result is seen:
 
-1. A component is interpreted only if it exceeds its noise floor by more than twice its bootstrap error. Others are reported as "not resolved".
-2. Two models differ in a quantity only if the difference exceeds twice the combined error, where the error is the 3-seed spread at 3M (applied to all points) plus bootstrap, in quadrature.
+1. A variation is resolved if its signed R50 shift exceeds 2x its bootstrap error (paired where available, else against the unpaired noise floor). A component is resolved if any of its variations is.
+2. Two models differ in a component only if their difference, computed on the same jets with a joint bootstrap, exceeds 2x sqrt(bootstrap_diff^2 + seed_spread^2), where seed_spread is the 3-seed standard deviation at 3M from Exp C.
 3. H0 is tested on total uncertainty and on the modelling uncertainty separately: B points below the A trend by more than rule 2 reject H0 for that quantity.
 4. The soft-constituent threshold in B(3) is fixed from the constituent pT-fraction distribution before training and not changed afterwards.
 

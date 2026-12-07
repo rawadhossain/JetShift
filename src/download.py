@@ -27,7 +27,7 @@ def fetch(item):
         return fn
     part = h5.with_name(h5.name + ".part")  # a crash mid-unzip must not leave a half file that looks finished
     if subprocess.run(f"gzip -dc {gz} > {part}", shell=True).returncode:  # gzip checks the crc here
-        gz.unlink()  # corrupt, so a rerun starts it over
+        gz.unlink(); part.unlink()  # corrupt, so a rerun starts it over
         return fn
     part.rename(h5)
 

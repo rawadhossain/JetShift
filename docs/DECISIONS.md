@@ -45,3 +45,17 @@ D21 (2026-12-07). Exp B(3) soft-constituent cut is fixed at `--min-frac 0.002`, 
 D22. Early-stopping patience is 10 epochs at every data size (each model trains until it stops improving on its own data); the 270M-jet cap keeps the maximum compute equal.
 
 D23. ATLAS reference points for the H0 plot come from docs/atlas2024_fig10b.csv (Fig. 10b, matching the official bg50_benchmarks.npz). Plot figure R50 against figure uncertainty; the figure's PFN R50 (85.3) differs from Table 4 (92.7).
+
+D24 (2026-12-07). Detector variation sets are re-processed copies of test_nominal jets (pairing check). Stage 2 model comparisons use paired detector components (matched jets, joint bootstrap); official unpaired values are kept for the ATLAS comparison. Exception: in teg, tej, tfl and tfj only background jets have a twin (56-67% of them, no signal jet), so there the background is paired and each side sets its 50% threshold from its own signal (semi-paired).
+
+D25. fjet_pt is not varied in the systematic sets (checked on every jet with a twin), so pT bins use nominal jet pT. Scale uncertainty reweights the same jets and has no noise floor; it is judged by its bootstrap error.
+
+D26. Stage 1 gate passed for PFN: total uncertainty 35.4 ± 1.1% vs 36.4% in ATLAS's benchmark file; total per pT bin agrees in 11 of 14.
+
+D27. Jets with NaN scores (negative smeared energy) are dropped per model, as in the official evaluate.py. If any model loses more than 0.1% of a set, drop the union across the compared models.
+
+D28. All evaluation scores (test_nominal and every variation set) are computed by src/predict.py on the laptop, wherever a model was trained.
+
+D29. Track efficiency and fake-rate sets have no signal twins and only partial background twins. Stage 2 uses semi-paired values for eff and fake (background paired, each side's 50% threshold from its own signal); paired track values describe the matched-background subset. Official unpaired values are kept for the ATLAS comparison.
+
+D30. Decision rules amended before any Stage 2 result (see SPEC).
