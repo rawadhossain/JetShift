@@ -1,6 +1,6 @@
 # Download the first N files of a record-80030 set and unzip them into $DATA_DIR/raw.
 # python src/download.py train_nominal 100   (resumable: reruns skip finished files)
-import json, os, subprocess, sys, urllib.request
+import json, os, subprocess, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -17,13 +17,23 @@ def fetch(item):
     if h5.exists():
         return
     url = uri.replace("root://eospublic.cern.ch/", "https://opendata.cern.ch")
-    while subprocess.run(["curl", "-sfL", "-C", "-", "-o", gz, url]).returncode:
-        pass  # the server drops connections now and then; -C - continues where it stopped
+    for _ in range(5):  # the server drops connections now and then; -C - continues where it stopped
+        # curl also fails on an already complete gz (nothing left to resume), hence the gzip test
+        if not subprocess.run(["curl", "-sfL", "-C", "-", "-o", gz, url]).returncode \
+                or not subprocess.run(["gzip", "-tq", gz], stderr=subprocess.DEVNULL).returncode:
+            break
+        time.sleep(5)
+    else:
+        return fn
     part = h5.with_name(h5.name + ".part")  # a crash mid-unzip must not leave a half file that looks finished
-    subprocess.run(f"gzip -dc {gz} > {part}", shell=True, check=True)  # gzip checks the crc here
+    if subprocess.run(f"gzip -dc {gz} > {part}", shell=True).returncode:  # gzip checks the crc here
+        gz.unlink()  # corrupt, so a rerun starts it over
+        return fn
     part.rename(h5)
 
 
 with ThreadPoolExecutor(12) as ex:
-    list(ex.map(fetch, files))
+    failed = [fn for fn in ex.map(fetch, files) if fn]
+if failed:
+    sys.exit(f"FAILED {len(failed)}/{len(files)}: {' '.join(failed)}")
 print("done", name, len(files))

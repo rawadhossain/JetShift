@@ -37,6 +37,24 @@ class DeepSets(nn.Module):
         return self.out(self.f(self.lat_drop(lat))).squeeze(-1)
 
 
-def build(kind):
+def build(kind, n_const=80, min_frac=0.0, no_energy=False):
     cfg = CFG[kind]
-    return DeepSets(kind, **cfg), cfg["lr"]
+    if no_energy and kind == "pfn":
+        cfg = {**cfg, "d_in": 5}
+    model = DeepSets(kind, **cfg)
+    if (n_const, min_frac, no_energy) != (80, 0.0, False):
+        # stored in the checkpoint, so loading it into a default model fails loudly
+        model.register_buffer("inputs", torch.tensor([n_const, min_frac, no_energy], dtype=torch.float64))
+    return model, cfg["lr"]
+
+
+def load(kind, path):
+    """Model plus the data.load_file options it was trained with."""
+    sd = torch.load(path, map_location="cpu")
+    inputs = {}
+    if "inputs" in sd:
+        n, frac, no_e = sd["inputs"].tolist()
+        inputs = dict(n_const=int(n), min_frac=frac, no_energy=bool(no_e))
+    model, _ = build(kind, **inputs)
+    model.load_state_dict(sd)
+    return model, inputs

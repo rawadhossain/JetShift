@@ -15,16 +15,34 @@ p.add_argument("kind", choices=["efn", "pfn"])
 p.add_argument("--train", type=int, default=90)  # files of 100k jets
 p.add_argument("--val", type=int, default=10)
 p.add_argument("--test", type=int, default=38)
-p.add_argument("--epochs", type=int, default=30)
+p.add_argument("--epochs", type=int)  # 30, or whatever --max-jets allows
 p.add_argument("--batch", type=int, default=256)
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--tag")  # run name, so a rerun does not resume or overwrite an older run
+p.add_argument("--val-files", action="store_true")  # validate on files 090-099 (D18)
+p.add_argument("--patience", type=int)
+p.add_argument("--max-jets", type=int)
+p.add_argument("--no-energy", action="store_true")
+p.add_argument("--max-const", type=int, default=80)  # hardest N
+p.add_argument("--min-frac", type=float, default=0.0)  # of the constituent pT sum
 a = p.parse_args()
+inputs = dict(n_const=a.max_const, min_frac=a.min_frac, no_energy=a.no_energy)
+stage2 = a.val_files or a.patience or a.max_jets or inputs != dict(n_const=80, min_frac=0.0, no_energy=False)
+if stage2 and not a.tag:
+    p.error("give --tag with Stage 2 options, or the run could resume a Stage 1 one")
+if a.val_files and a.train > 90:
+    p.error("--train would overlap the validation files")
+if a.max_jets:  # whole epochs of 100k-jet files
+    cap = -(-a.max_jets // (a.train * 100_000))
+    a.epochs = min(a.epochs or cap, cap)
+elif a.epochs is None:
+    a.epochs = 30
 
 root = Path(os.environ["DATA_DIR"])
 raw = root / "raw"
 fn = lambda name, lo, hi: [raw / f"{name}_{i:03d}.h5" for i in range(lo, hi)]
-train, val = fn("train_nominal", 0, a.train), fn("train_nominal", a.train, a.train + a.val)
+lo, hi = (90, 100) if a.val_files else (a.train, a.train + a.val)
+train, val = fn("train_nominal", 0, a.train), fn("train_nominal", lo, hi)
 test = fn("test_nominal", 0, a.test)
 tag = a.tag or f"{a.kind}_{a.train}f_s{a.seed}"
 out = root / "runs" / tag
@@ -33,13 +51,15 @@ out.mkdir(parents=True, exist_ok=True)
 torch.manual_seed(a.seed)
 torch.backends.cuda.matmul.allow_tf32 = False  # strict fp32, like the Keras reference
 torch.cuda.set_per_process_memory_fraction(0.6)  # the last crash was VRAM exhaustion
-model, lr = models.build(a.kind)
+model, lr = models.build(a.kind, **inputs)
 model.cuda()
 cmodel = torch.compile(model, dynamic=False)  # training only; same weights, eval stays eager
 opt = torch.optim.Adam(model.parameters(), lr=lr, eps=1e-7)  # Keras default eps
 hist, best, epoch0 = [], float("inf"), 0
 if (out / "last.pt").exists():
     ck = torch.load(out / "last.pt")
+    old, new = ck["model"].get("inputs"), model.state_dict().get("inputs")
+    assert old is None or torch.equal(old.cpu(), new.cpu()), "checkpoint was trained with other inputs"
     model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"])
     hist, best, epoch0 = ck["hist"], ck["best"], len(ck["hist"])
 print(tag, sum(q.numel() for q in model.parameters()), "params", flush=True)
@@ -61,9 +81,12 @@ def gpu_temp():
 
 
 for ep in range(epoch0, a.epochs):
+    # read off hist, so it still works after a resume
+    if a.patience and hist and len(hist) - 1 - np.argmin([h["val_loss"] for h in hist]) >= a.patience:
+        break
     model.train()
     t0, n, tot, gn, ls = time.time(), 0, 0.0, [], []
-    for x, y, w, _ in data.iter_chunks(train, seed=a.seed * 1000 + ep):
+    for x, y, w, _ in data.iter_chunks(train, seed=a.seed * 1000 + ep, **inputs):
         x, y, w = (torch.from_numpy(v).cuda() for v in (x, y, w))
         perm = torch.randperm(len(x), device="cuda")
         for i in range(0, len(x), a.batch):
@@ -78,7 +101,7 @@ for ep in range(epoch0, a.epochs):
     sec = time.time() - t0
     gn, ls = torch.stack(gn), torch.stack(ls)
     vl, nv = 0.0, 0
-    for x, y, w, _ in data.iter_chunks(val, shuffle=False):
+    for x, y, w, _ in data.iter_chunks(val, shuffle=False, **inputs):
         x, y, w = (torch.from_numpy(v).cuda() for v in (x, y, w))
         vl += wloss(predict(x), y, w).sum().item(); nv += len(y)
     vl /= nv
@@ -94,7 +117,7 @@ json.dump(hist, open(out / "history.json", "w"), indent=1)
 
 model.load_state_dict(torch.load(out / "best.pt"))
 s, ys, pts = [], [], []
-for x, y, _, pt in data.iter_chunks(test, shuffle=False):
+for x, y, _, pt in data.iter_chunks(test, shuffle=False, **inputs):
     s.append(torch.sigmoid(predict(torch.from_numpy(x).cuda())).cpu().numpy()); ys.append(y); pts.append(pt)
 (root / "preds").mkdir(exist_ok=True)
 np.savez(root / "preds" / f"{tag}_test_nominal.npz", predictions=np.concatenate(s), labels=np.concatenate(ys), pt=np.concatenate(pts))

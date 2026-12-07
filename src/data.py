@@ -23,20 +23,26 @@ def preprocess(pt, eta, phi, e):
     return x
 
 
-def load_file(path, n_const=80):
+def load_file(path, n_const=80, min_frac=0.0, no_energy=False):
     with h5py.File(path) as f:
         c = [f[k][:, :n_const] for k in ("fjet_clus_pt", "fjet_clus_eta", "fjet_clus_phi", "fjet_clus_E")]
+        if min_frac:  # fraction of the constituent sum, not of fjet_pt (which is ~15% higher)
+            keep = c[0] >= min_frac * c[0].sum(1, keepdims=True)
+            c = [v * keep for v in c]
         w = f["training_weights"][:] if "training_weights" in f else np.ones(len(f["labels"]), np.float32)
-        return preprocess(*c), f["labels"][:].astype(np.float32), w.astype(np.float32), f["fjet_pt"][:]
+        x = preprocess(*c)
+        if no_energy:
+            x = x[..., [0, 1, 2, 4, 6]]  # drops log E and log E fraction
+        return x, f["labels"][:].astype(np.float32), w.astype(np.float32), f["fjet_pt"][:]
 
 
-def iter_chunks(files, shuffle=True, seed=0, n_const=80):
+def iter_chunks(files, shuffle=True, seed=0, **inputs):
     # one file in memory at a time, the next one loads in a thread
     files = list(files)
     if shuffle:
         np.random.default_rng(seed).shuffle(files)
     with ThreadPoolExecutor(1) as ex:
-        nxt = ex.submit(load_file, files[0], n_const) if files else None
+        nxt = ex.submit(load_file, files[0], **inputs) if files else None
         for i in range(len(files)):
-            cur, nxt = nxt, (ex.submit(load_file, files[i + 1], n_const) if i + 1 < len(files) else None)
+            cur, nxt = nxt, (ex.submit(load_file, files[i + 1], **inputs) if i + 1 < len(files) else None)
             yield cur.result()

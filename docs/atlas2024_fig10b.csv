@@ -1,0 +1,9 @@
+# arXiv:2407.20127 Fig. 10(b), read off the vector figure (agrees with the official repo benchmarks/bg50_benchmarks.npz). 50% signal efficiency, inclusive.
+# r50_table4 is Table 4, which differs from the plotted R50 for PFN and hlDNN. No figure gives inclusive modelling-only values per tagger (Fig. 6 has EFN and ParticleNet vs pT).
+tagger,r50_fig,total_unc_pct,r50_table4
+ResNet50,18.4,37.7,18.4
+EFN,23.8,26.2,23.8
+hlDNN,48.2,31.3,47.2
+DNN,73.0,32.0,73.0
+PFN,85.3,36.4,92.7
+ParticleNet,155.8,42.0,155.8
