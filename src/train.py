@@ -18,6 +18,7 @@ p.add_argument("--test", type=int, default=38)
 p.add_argument("--epochs", type=int, default=30)
 p.add_argument("--batch", type=int, default=256)
 p.add_argument("--seed", type=int, default=0)
+p.add_argument("--tag")  # run name, so a rerun does not resume or overwrite an older run
 a = p.parse_args()
 
 root = Path(os.environ["DATA_DIR"])
@@ -25,7 +26,7 @@ raw = root / "raw"
 fn = lambda name, lo, hi: [raw / f"{name}_{i:03d}.h5" for i in range(lo, hi)]
 train, val = fn("train_nominal", 0, a.train), fn("train_nominal", a.train, a.train + a.val)
 test = fn("test_nominal", 0, a.test)
-tag = f"{a.kind}_{a.train}f_s{a.seed}"
+tag = a.tag or f"{a.kind}_{a.train}f_s{a.seed}"
 out = root / "runs" / tag
 out.mkdir(parents=True, exist_ok=True)
 
@@ -61,7 +62,7 @@ def gpu_temp():
 
 for ep in range(epoch0, a.epochs):
     model.train()
-    t0, n, tot = time.time(), 0, 0.0
+    t0, n, tot, gn, ls = time.time(), 0, 0.0, [], []
     for x, y, w, _ in data.iter_chunks(train, seed=a.seed * 1000 + ep):
         x, y, w = (torch.from_numpy(v).cuda() for v in (x, y, w))
         perm = torch.randperm(len(x), device="cuda")
@@ -70,16 +71,20 @@ for ep in range(epoch0, a.epochs):
             loss = wloss(cmodel(x[b]), y[b], w[b]).mean()
             opt.zero_grad(set_to_none=True)
             loss.backward()
+            gn.append(torch.nn.utils.clip_grad_norm_(model.parameters(), float("inf")))  # diagnostic, clips nothing
             opt.step()
             tot += loss.item() * len(b); n += len(b)
+            ls.append(loss.detach())
     sec = time.time() - t0
+    gn, ls = torch.stack(gn), torch.stack(ls)
     vl, nv = 0.0, 0
     for x, y, w, _ in data.iter_chunks(val, shuffle=False):
         x, y, w = (torch.from_numpy(v).cuda() for v in (x, y, w))
         vl += wloss(predict(x), y, w).sum().item(); nv += len(y)
     vl /= nv
     hist.append(dict(epoch=ep + 1, train_loss=tot / n, val_loss=vl, sec=sec, jets_per_s=n / sec,
-                     gpu_gb=torch.cuda.max_memory_allocated() / 1e9, gpu_c=gpu_temp()))
+                     gpu_gb=torch.cuda.max_memory_allocated() / 1e9, gpu_c=gpu_temp(), grad_mean=gn.mean().item(), grad_max=gn.max().item(),
+                     spikes=int((ls > 3 * ls.median()).sum())))
     print(hist[-1], flush=True)
     if vl < best:
         best = vl
