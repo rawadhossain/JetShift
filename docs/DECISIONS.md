@@ -50,7 +50,7 @@ D24 (2026-12-07). Detector variation sets are re-processed copies of test_nomina
 
 D25. fjet_pt is not varied in the systematic sets (checked on every jet with a twin), so pT bins use nominal jet pT. Scale uncertainty reweights the same jets and has no noise floor; it is judged by its bootstrap error.
 
-D26. Stage 1 gate passed for PFN: total uncertainty 35.4 ± 1.1% vs 36.4% in ATLAS's benchmark file; total per pT bin agrees in 11 of 14.
+D26. Stage 1 gate passed for PFN: total uncertainty 35.4 ± 1.0% vs 36.4% in ATLAS's benchmark file; total per pT bin agrees in 12 of 14 (within 2 bootstrap errors of values read by eye from Fig. 10a). Updated 2026-12-08 with 200 replicas and one random generator per set; first recorded as 35.4 ± 1.1% and 11 of 14 (100 replicas).
 
 D27. Jets with NaN scores (negative smeared energy) are dropped per model, as in the official evaluate.py. If any model loses more than 0.1% of a set, drop the union across the compared models.
 
@@ -61,3 +61,9 @@ D29. Track efficiency and fake-rate sets have no signal twins and only partial b
 D30. Decision rules amended before any Stage 2 result (see SPEC).
 
 D31 (2026-12-07). Stage 2 runs start only through `bash scripts/stage2.sh <tag>`, which holds every flag, so none are typed by hand. train.py stores the settings in config.json and last.pt, refuses to resume if any differ, and leaves a finished run alone. last.pt also holds the RNG states, so a resumed run repeats the uninterrupted one (bitwise on the CPU test and in a 2-epoch GPU kill test on the laptop; not checked on Colab). Every train_nominal file used (000-099) holds exactly 100,000 jets, so every run's cap is exactly 270M jets.
+
+D32 (2026-12-08). (Rule 3 threshold and seed term superseded by D34.) Rule 3 locked before any Stage 2 R50 or uncertainty was seen: the A trend is piecewise linear in log R50 between neighbouring A points, with its error taken from those two points; a B point off the trend in either direction by more than the rule 2 threshold rejects H0 for that quantity; a B point outside the A range of R50 is reported but not used.
+
+D33 (2026-12-08, before any Stage 2 R50 or uncertainty was seen). (Rule 3 threshold and seed term superseded by D34.) Rule 1: unpaired sets need |signed shift| - floor > 2x bootstrap error. Rule 3: the A trend is interpolated inside each joint bootstrap replica and the error is the spread of (B - trend); this makes D32 precise. Seed term corrected: seed_spread is the noise of one run, so rule 2 uses 2 x seed_spread^2 and rule 3 uses (1 + w^2 + (1-w)^2) x seed_spread^2. Three seeds make seed_spread itself uncertain; it is reported, not inflated.
+
+D34 (2026-12-08, before any Stage 2 R50 or uncertainty was seen). (1) The rule 3 verdict uses the inclusive value; pT bins are descriptive. (2) The rule 3 seed term is the 3-seed standard deviation of u - slope x log R50, with the slope of the A segment used, so R50 noise counts; rule 2 keeps the plain seed_spread. (3) Rule 3 makes 6 tests, so H0 is rejected only beyond 2.64 combined errors; 2 to 2.64 is tension. Rule 2 comparisons stay at 2x, as single comparisons. (4) Seed-0 runs share initialisation and data order only in part (the no-energy run starts from other weights, other training sizes use other file lists); the correlation is not corrected for. It is conservative if all pairs are correlated alike. (5) 200 bootstrap replicas in unc_check.py and paired.py for every run; compare.py and h0_test.py refuse anything else.

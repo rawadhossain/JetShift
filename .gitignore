@@ -1,0 +1,14 @@
+__pycache__/
+src/__pycache__/
+*.pyc
+src/__pycache__ 
+tests/__pycache__
+# data, checkpoints, predictions and logs live in $DATA_DIR; this catches strays
+*.h5
+*.h5.gz
+*.pt
+*.npz
+*.log
+
+# built for Colab from the sources
+atlas_src.zip

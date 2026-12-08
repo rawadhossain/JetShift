@@ -42,9 +42,9 @@ Each component is |R_var / R_ref - 1|, computed on different jet samples, and th
 - **Noise floor (null test):** split a sample into two random halves, treat one as a "variation", and compute the component. For detector and background components use test_nominal halves; for signal modelling use ttbar_pythia halves (each half is half the real size, so this floor is conservative by about sqrt(2)).
 - **Pairing check:** whether variation sets contain the same events as test_nominal (event number plus jet pT/eta); if yes, use paired comparisons. Also check that no variation set overlaps the training files.
 - Bootstrap errors on every component.
-- **Paired detector components (D24):** Stage 2 comparisons use matched jets with a joint bootstrap; cluster sets and bias are paired, the track efficiency and fake sets only on background (semi-paired). A paired component is resolved if it exceeds twice its paired bootstrap error. Official unpaired values are kept for the ATLAS comparison.
+- **Paired detector components (D24):** Stage 2 comparisons use matched jets with a joint bootstrap; cluster sets and bias are paired, the track efficiency and fake sets only on background (semi-paired). Official unpaired values are kept for the ATLAS comparison.
 - **pT and scale (D25):** fjet_pt is not varied, so pT bins use nominal jet pT. Scale reweights the same jets, has no noise floor and is judged by its bootstrap error.
-- **Gate (D26):** passed for PFN, total 35.4 ± 1.1% vs ATLAS 36.4%, 11 of 14 pT bins agree.
+- **Gate (D26):** passed for PFN, total 35.4 ± 1.0% vs ATLAS 36.4%, 12 of 14 pT bins agree.
 
 Any input restriction used in training (Exp B) is applied identically to every evaluation set.
 
@@ -66,15 +66,15 @@ All runs use PFN 3/3 and the same code: Adam (eps 1e-7, paper lr), batch 256, st
 
 Reference points: EFN and Stage 1 PFN.
 
-About 9 runs, roughly 9–10 GPU-hours. Measured speed: PFN ~33k jets/s on Colab T4. Every new configuration gets a short speed test first.
+About 9 runs. Measured: the laptop runs took 20–62 min each, about 4.2 h in total; Colab about 1.5–3 h per run. Every new configuration gets a short speed test first.
 
 ## Pre-registered decision rules
 
 Fixed before any Stage 2 result is seen:
 
-1. A variation is resolved if its signed R50 shift exceeds 2x its bootstrap error (paired where available, else against the unpaired noise floor). A component is resolved if any of its variations is.
-2. Two models differ in a component only if their difference, computed on the same jets with a joint bootstrap, exceeds 2x sqrt(bootstrap_diff^2 + seed_spread^2), where seed_spread is the 3-seed standard deviation at 3M from Exp C.
-3. H0 is tested on total uncertainty and on the modelling uncertainty separately: B points below the A trend by more than rule 2 reject H0 for that quantity.
+1. A variation is resolved if its signed R50 shift exceeds 2x its bootstrap error, paired where available. For unpaired sets it must also clear the noise floor: |signed shift| - floor > 2x bootstrap error. Scale has no floor (D25). A component is resolved if any of its variations is.
+2. Two models differ in a component only if their difference, computed on the same jets with a joint bootstrap, exceeds 2x sqrt(bootstrap_diff^2 + 2 x seed_spread^2). seed_spread is the 3-seed standard deviation at 3M from Exp C, per quantity and pT bin: the training noise of one run, so a difference of two independently trained runs carries it twice. It comes from only 3 runs and is itself uncertain; we report it but do not inflate it further.
+3. H0 is tested on total uncertainty and on the modelling uncertainty separately, on the inclusive value (D32, D33, D34). Per-pT-bin values are reported descriptively and never decide H0. The A trend is piecewise linear in log R50 between neighbouring A points. In each joint bootstrap replica the two neighbouring A points are interpolated at the B point's R50, and bootstrap(B - trend) is the spread of (B - trend) over the replicas. The combined error is sqrt(bootstrap(B - trend)^2 + (1 + w^2 + (1-w)^2) x seed_spread_rule3^2), where w and 1-w are the interpolation weights of the two A points, and seed_spread_rule3 is the standard deviation over the 3 seed runs of (u_i - slope x log R50_i), slope being that of the A segment used for the B point, so that R50 noise is included. H0 is rejected for a quantity only if a B point sits off the trend, in either direction, by more than 2.64x the combined error (Bonferroni for 6 tests, 3 B points x 2 quantities, two-sided, about 5% family-wise). Between 2 and 2.64 combined errors is reported as tension, not as a rejection. A B point outside the R50 range of the A points is reported but not used. The seed-0 runs share initial weights (except the no-energy run, whose input layer has another size) and, at equal training size, file order, so their training noise may be correlated; correlated alike across all pairs, that only makes this threshold wider than needed (conservative). No correction is made. Rule 2 comparisons keep 2x with the plain seed_spread and are reported as single comparisons. The evaluation uses 200 bootstrap replicas on every run.
 4. The soft-constituent threshold in B(3) is fixed from the constituent pT-fraction distribution before training and not changed afterwards.
 
 ## Analysis
