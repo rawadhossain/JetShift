@@ -22,7 +22,9 @@ def load(run):
         R = {k[2:]: pick(un, k[2:]) for k in un.files if k.startswith("R_")}
         for k in U.DETECTOR:  # uncertainties() divides by nominal again
             R[k] = pick(pa, k) * R["nominal"]
-        return {"R50": R["nominal"], **U.uncertainties(R)}
+        out = {"R50": R["nominal"], **U.uncertainties(R)}
+        assert all(np.isfinite(v).all() for v in [*R.values(), *out.values()]), f"{run}, replica {i}: non-finite value"
+        return out
 
     n = len(un["rep_nominal"])
     assert n == len(pa["rep_esup"]) == REPLICAS, f"{run}: {n} unc_check and {len(pa['rep_esup'])} paired replicas, need {REPLICAS}"
@@ -45,6 +47,7 @@ if __name__ == "__main__":
     if args.seeds:
         three = [load(r)[0]() for r in args.seeds]
         spread = {k: np.std([v[k] for v in three], axis=0, ddof=1) for k in COMPS}
+    assert all(np.isfinite(v).all() for d in (point, boot, spread or {}) for v in d.values()), "non-finite result"
 
     edges = (U.EDGES / 1e3).astype(int)
     rows = ["inclusive", *(f"{lo}-{hi}" for lo, hi in zip(edges[:-1], edges[1:]))]

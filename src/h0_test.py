@@ -18,14 +18,14 @@ KEYS = ["R50", *QUANT]
 REJECT = 2.64  # combined errors: Bonferroni for 3 B points x 2 quantities, two-sided
 
 
-def collect():  # every pT bin; index 0 is inclusive, the only one that decides anything
+def collect(runs={*A, *B, *SEEDS}, keys=KEYS):  # every pT bin; index 0 is inclusive, the only one that decides anything
     point, reps, same = {}, {}, set()
-    for run in {*A, *B, *SEEDS}:
+    for run in runs:
         values, n, jets = load(run)
         same.add(jets)
-        point[run] = {k: values()[k] for k in KEYS}
+        point[run] = {k: values()[k] for k in keys}
         every = [values(i) for i in range(n)]
-        reps[run] = {k: np.array([v[k] for v in every]) for k in KEYS}
+        reps[run] = {k: np.array([v[k] for v in every]) for k in keys}
     assert len(same) == 1, "the runs were not evaluated on the same jets"
     return point, reps
 
@@ -39,8 +39,14 @@ def rule3(point, reps, b, q):
     i = max(int(np.searchsorted(x, r50(point, b))), 1)
     lo, hi = order[i - 1], order[i]
 
-    def at_b(v):  # weight of the upper A point, and the trend there
+    if abs(np.log(r50(point, hi) / r50(point, lo))) < 1e-3:
+        raise SystemExit(f"{lo} and {hi} have nearly the same R50 ({r50(point, lo):.2f}, {r50(point, hi):.2f}), "
+                         f"cannot interpolate {b} between them")
+
+    def at_b(v, clamp=False):  # weight of the upper A point, and the trend there
         t = np.log(r50(v, b) / r50(v, lo)) / np.log(r50(v, hi) / r50(v, lo))
+        if clamp:
+            t = np.clip(t, 0, 1)
         up = np.asarray(t)[..., None]
         return t, (1 - up) * v[lo][q] + up * v[hi][q]
 
@@ -50,12 +56,22 @@ def rule3(point, reps, b, q):
     # seed noise moves a run along the segment as well as off it, so take it about the slope
     slope = (point[hi][q][0] - point[lo][q][0]) / np.log(r50(point, hi) / r50(point, lo))
     seed = np.std([point[r][q][0] - slope * np.log(r50(point, r)) for r in SEEDS], ddof=1)
-    err = np.sqrt(boot[0] ** 2 + (1 + t ** 2 + (1 - t) ** 2) * seed ** 2)
-    pull = abs(diff[0]) / err
-    verdict = "rejects" if pull > REJECT else "tension" if pull > 2 else "within"
+
+    def judge(boot0):
+        err = np.sqrt(boot0 ** 2 + (1 + t ** 2 + (1 - t) ** 2) * seed ** 2)
+        pull = abs(diff[0]) / err
+        assert np.isfinite([trend[0], diff[0], boot0, seed, err, pull]).all(), f"non-finite rule 3 value for {b}, {q}"
+        return dict(boot=boot0, err=err, pull=pull, verdict="rejects" if pull > REJECT else "tension" if pull > 2 else "within")
+
+    assert np.isfinite(diff).all() and np.isfinite(boot).all(), f"non-finite pT bin for {b}, {q}"
+    # sensitivity only: replicas where B falls outside its segment, dropped or with w held in [0, 1]
+    tr = at_b(reps)[0]
+    outside = (tr < 0) | (tr > 1)
+    sens = {"excluding them": judge(np.std((reps[b][q] - at_b(reps)[1])[~outside, 0], ddof=1)),
+            "w clamped": judge(np.std((reps[b][q] - at_b(reps, clamp=True)[1])[:, 0], ddof=1))}
     swapped = int((r50(reps, hi) <= r50(reps, lo)).sum())
-    return dict(lo=lo, hi=hi, t=t, trend=trend[0], diff=diff[0], boot=boot[0], seed=seed, err=err, pull=pull,
-                verdict=verdict, swapped=swapped, bins=(diff[1:15], boot[1:15]))
+    return dict(lo=lo, hi=hi, t=t, trend=trend[0], diff=diff[0], seed=seed, **judge(boot[0]),
+                swapped=swapped, outside=int(outside.sum()), sens=sens, bins=(diff[1:15], boot[1:15]))
 
 
 def figure(point, reps, spread):
@@ -98,10 +114,11 @@ if __name__ == "__main__":
         print(f"{r:19s} {point[r]['R50'][0]:6.1f}  {100 * point[r]['total'][0]:7.2f}  {100 * point[r]['model'][0]:7.2f}")
     print(f"3-seed spread: R50 {spread['R50']:.2f}, total {100 * spread['total']:.2f}, model {100 * spread['model']:.2f}")
     edges = np.arange(350, 3151, 200)
+    results = {}
     for q, title in QUANT.items():
         print(f"\nrule 3, {title}, inclusive, %. error = sqrt(boot^2 + (1 + w^2 + (1-w)^2) seed^2), seed taken about the A slope")
         print(f"|B - trend| / error > {REJECT} rejects H0, 2 to {REJECT} is tension")
-        res = {b: rule3(point, reps, b, q) for b in B}
+        res = results[q] = {b: rule3(point, reps, b, q) for b in B}
         for b, r in res.items():
             head = f"  {B[b]:20s} R50 {point[b]['R50'][0]:6.1f}"
             if r is None:
@@ -123,3 +140,12 @@ if __name__ == "__main__":
                 print(f"  {lo:4d}-{hi:4d}  " + "".join(f"{c:>22s}" for c in cells))
     figure(point, reps, spread)
     print("\nfigure:", root / "h0_figure.pdf")
+    print("\nsensitivity of rule 3 to replicas with B outside its A segment. (i) is the pre-registered result, (ii) and (iii) are checks")
+    for q, res in results.items():
+        for b, r in res.items():
+            if r is None:
+                continue
+            rows = {"(i) pre-registered": r, "(ii) excluding them": r["sens"]["excluding them"], "(iii) w clamped": r["sens"]["w clamped"]}
+            print(f"  {q}, {B[b]}: {r['outside']} of {len(reps[b][q])} replicas outside")
+            for name, s in rows.items():
+                print(f"    {name:20s} boot {100 * s['boot']:5.2f}  error {100 * s['err']:5.2f}  pull {s['pull']:5.3f}  {s['verdict']}")

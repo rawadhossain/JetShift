@@ -1,8 +1,8 @@
-# python src/paired.py pfn_90f_s0 [replicas]      (after predict.py and unc_check.py)
+# python src/paired.py pfn_90f_s0 [replicas] [--common-cer]      (after predict.py and unc_check.py)
 # Detector components on matched jets only. The variation sets are re-processed test_nominal
 # jets, so each variation jet is compared with its own twin and the sample noise cancels.
 # Not quite all of them: see "semi-paired" in load().
-import hashlib, os, sys
+import hashlib, json, os, sys
 from multiprocessing import get_context
 from pathlib import Path
 import h5py
@@ -45,7 +45,12 @@ def nominal_scores(run, net, inputs):
     return np.load(out)["predictions"]
 
 
-def load(run):
+def finite_jets(k, inputs):
+    files = sorted((root / "raw").glob(f"{k}_[0-9]*.h5"))
+    return np.concatenate([np.isfinite(x).all((1, 2)) for x, *_ in data.iter_chunks(files, shuffle=False, **inputs)])
+
+
+def load(run, common_cer):
     torch.backends.cuda.matmul.allow_tf32 = False
     net, inputs = models.load(run.split("_")[0], root / "runs" / run / "best.pt")  # inputs: Exp B cuts
     NOM["s"] = nominal_scores(run, net, inputs)
@@ -65,9 +70,17 @@ def load(run):
         # predict.py dropped the NaN scores (smeared clusters with negative energy): find those jets again
         ok = np.ones(len(y), bool)
         if len(z["labels"]) != len(y):
-            files = sorted((root / "raw").glob(f"{k}_[0-9]*.h5"))
-            ok = np.concatenate([np.isfinite(x).all((1, 2)) for x, *_ in data.iter_chunks(files, shuffle=False, **inputs)])
+            ok = finite_jets(k, inputs)
         assert np.array_equal(y[ok], z["labels"]) and np.array_equal(pt[ok], z["pt"]), k
+        pred = z["predictions"]
+        assert np.isfinite(pred).all() and np.isfinite(z["pt"]).all(), k
+        if common_cer and k == "cer":  # sensitivity check on D27: drop jets that are NaN in any Stage 2 run
+            cfgs = (json.loads(f.read_text()) for f in root.glob("runs/pfn_s2_*/config.json"))
+            every = np.ones(len(y), bool)
+            for n_const, min_frac, no_energy in {(c["max_const"], c["min_frac"], c["no_energy"]) for c in cfgs}:
+                every &= finite_jets(k, dict(n_const=n_const, min_frac=min_frac, no_energy=no_energy))
+            print(f"common cer set: {(~every).sum()} jets dropped, {(~ok).sum()} by this run's own NaNs")
+            pred, ok = pred[every[ok]], ok & every
         sig_ok = ok[y == 1]
         y, vev, vexact = y[ok], vev[ok], vexact[ok]
         pos = np.minimum(np.searchsorted(exact, vexact), len(order) - 1)
@@ -77,8 +90,8 @@ def load(run):
         i = i[np.unique(j[i], return_index=True)[1]]  # teg holds some jets twice, keep one
         # teg, tej, tfl, tfj share only background jets with test_nominal. There each side keeps
         # its own signal to set the 50% threshold ("semi-paired").
-        own = None if (y[i] == 1).any() else (z["predictions"][y == 1], z["pt"][y == 1])
-        PAIRS[k] = j[i], z["predictions"][i], own
+        own = None if (y[i] == 1).any() else (pred[y == 1], z["pt"][y == 1])
+        PAIRS[k] = j[i], pred[i], own
         if own:
             keys[k] = sig_keys, sig_ok
         print(f"{k:7s} {len(y):8d} {hit.sum():9d}   {hit.mean():.4f}   {(j[i] >= len(old)).mean():.3f}   {hit.sum() - len(i)}{'   semi-paired' if own else ''}", flush=True)
@@ -118,8 +131,10 @@ def ratios(i):
 
 
 if __name__ == "__main__":
-    run, n = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 200
-    load(run)
+    common = "--common-cer" in sys.argv
+    args = [x for x in sys.argv[1:] if x != "--common-cer"]
+    run, n = args[0], int(args[1]) if len(args) > 1 else 200
+    load(run, common)
     R = ratios(-1)
     point = U.uncertainties(R)
     with get_context("fork").Pool(8) as pool:
@@ -134,9 +149,11 @@ if __name__ == "__main__":
     res = {k: np.abs(shift[k]) > 2 * serr[k] for k in U.DETECTOR}
     flags = {k: np.any([res[v] for v in VARS[k]], axis=0) for k in comps}
     flags["total"] = np.any([*res.values(), un["res_model"], un["res_scale"]], axis=0)
-    np.savez(root / f"paired_{run}.npz", **{f"{w}_{k}": d[k] for w, d in (("point", point), ("boot", err)) for k in comps},
-             **{f"R_{k}": R[k] for k in U.DETECTOR}, **{f"rep_{k}": np.array([r[k] for r in reps]) for k in U.DETECTOR},
-             **{f"res_{k}": v for k, v in flags.items()})
+    out = {**{f"{w}_{k}": d[k] for w, d in (("point", point), ("boot", err)) for k in comps},
+           **{f"R_{k}": R[k] for k in U.DETECTOR}, **{f"rep_{k}": np.array([r[k] for r in reps]) for k in U.DETECTOR},
+           **{f"res_{k}": v for k, v in flags.items()}}
+    assert all(np.isfinite(v).all() for v in [*out.values(), *(un[f"{w}_{k}"] for w in ("point", "floor") for k in comps)]), "non-finite value"
+    np.savez(root / f"paired_{run}{'_cc' if common else ''}.npz", **out)  # never over the D27 result
     yes = lambda flag: "resolved" if flag else "not resolved"
 
     def row(name, k, i):
