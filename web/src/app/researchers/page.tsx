@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { Fold } from "@/components/kit";
 import { R, pm, runs } from "@/lib/data";
 import { SITE, repoFile } from "@/site";
 
 export const metadata: Metadata = {
   title: "For researchers",
-  description: "The technical summary of JetShift: set-up, uncertainty procedure, code names, key tables, files and how to reproduce.",
+  description: "Technical summary of JetShift: experimental setup, statistical controls, result tables, files and reproduction steps.",
 };
 
 const { setup, h0, f1, f2, f3 } = R;
@@ -13,33 +14,22 @@ const C = ({ children }: { children: React.ReactNode }) => (
 );
 const link = "text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent";
 
-const CODES: [string, React.ReactNode][] = [
-  ["H0", "the idea that robustness depends only on accuracy"],
-  ["Stage 2 (pre-registered)", "the first test (rules written before the results)"],
-  ["Experiment A / B / C", "data knob / information knob / repeat trainings"],
-  ["rule 1, 2, 3", "resolution rule per component; pairwise comparison; trend test of H0"],
-  ["Locked follow-up (F1-F3)", "the second test, also written down before it ran"],
-  ["F1", "How much does retraining change things?"],
-  ["F2", "Same accuracy, different robustness?"],
-  ["F3", "Do luckier trainings cost robustness?"],
-  ["Exploratory", "an extra look, not planned in advance"],
-  ["seeds, s0 to s13", "repeat trainings with different random starts"],
-  ["s1lap", "seed 1 retrained on the laptop (same-start check)"],
+const TERMINOLOGY: [string, React.ReactNode][] = [
+  ["R50", "background rejection (1 / false-positive rate) at 50% top-tagging efficiency"],
   ["3f / 10f / 30f / 90f", setup.sizes.map((s) => `${s.d}M`).join(" / ") + " training jets"],
-  ["c20", `only the ${setup.hardest.d} hardest constituents`],
+  ["c20", `only the ${setup.hardest.d} hardest constituents per jet`],
   ["noE", "no energy features"],
   ["f002", `constituents carrying at least ${setup.cut_pct.d}% of the jet's constituent pT sum`],
-  ["D1-D37", "dated entries in DECISIONS.md"],
 ];
 
 const FIRST: [string, string][] = [
-  ["3f_s0", "All constituents, A"],
-  ["10f_s0", "All constituents, A"],
-  ["30f_s0", "All constituents, A"],
-  ["90f_s0", "All constituents, A"],
-  ["30f_noE_s0", "No energy, B"],
-  ["30f_c20_s0", "Hardest 20, B"],
-  ["30f_f002_s0", "pT-fraction cut, B"],
+  ["3f_s0", "All constituents"],
+  ["10f_s0", "All constituents"],
+  ["30f_s0", "All constituents"],
+  ["90f_s0", "All constituents"],
+  ["30f_noE_s0", "No energy (3M)"],
+  ["30f_c20_s0", "Hardest 20 (3M)"],
+  ["30f_f002_s0", "pT-fraction cut (3M)"],
 ];
 
 const PULL_NAMES = { noE: "no energy", c20: "hardest 20", f002: "pT-fraction cut" } as const;
@@ -96,19 +86,18 @@ python src/explore.py > results/explore.log
 python src/figures.py`;
 
 const ENV = `Python 3.11, PyTorch 2.15.0, NumPy 2.4.6, SciPy 1.17.1, h5py 3.16.0, matplotlib 3.11.2
-(scikit-learn for tests only; laptop versions, the Colab versions were not recorded)
 Computer: Lenovo Legion 7i (NVIDIA RTX 5070)
 Google Colab: T4 GPUs for the 9M run and 3M seeds 1 and 2`;
 
 const TOC: [string, string][] = [
-  ["setup", "Set-up"],
-  ["codes", "Code names"],
-  ["first-test", "First test"],
-  ["f1", "Follow-up F1"],
-  ["f2", "Follow-up F2"],
-  ["f3", "Follow-up F3"],
-  ["files", "Files"],
-  ["reproduce", "Reproduce"],
+  ["setup", "Experimental setup"],
+  ["codes", "Terminology"],
+  ["first-test", "Initial experiments"],
+  ["f1", "Training variability"],
+  ["f2", "Matched accuracy"],
+  ["f3", "Accuracy vs. uncertainty"],
+  ["files", "Project files"],
+  ["reproduce", "Reproducing"],
   ["cite", "Cite the data"],
   ["references", "References"],
 ];
@@ -209,36 +198,63 @@ export default function Researchers() {
         </nav>
 
         <div className="min-w-0 pb-8">
-          <Block id="setup" title="Set-up">
-            <Prose>
-              Particle flow network (PFN) as in ATLAS&rsquo;s {setup.atlas_year.d} study, {setup.params.d} parameters, trained with Adam, batch{" "}
-              {setup.batch.d}, strict single-precision arithmetic, early stopping with patience {setup.patience.d} and a cap of {setup.cap.d} million
-              jets seen. Training sets of {setup.sizes.map((s) => s.d).join(", ")} million jets from CERN Open Data record 80030; R50 and every
-              uncertainty are measured on the first {setup.test_jets.d} million test jets. Each jet&rsquo;s loss term is multiplied by its training
-              weight. Systematic-variation samples are never used for training.
-            </Prose>
-            <Prose>
-              Uncertainties follow ATLAS&rsquo;s approximate procedure, implemented to match the official <C>calc.py</C> on a fixed set of saved
-              predictions. Each component is the relative change in R50 with the working point re-chosen per sample; the larger of up and down is
-              kept, and components are added in quadrature into cluster, track, modelling and scale, and those into the total. Added on top: noise
-              floors from a random-halves null test, paired detector components (jets matched by event number, label, transverse momentum and
-              pseudorapidity), and a {setup.replicas.d}-replica joint bootstrap shared by all models.
-            </Prose>
-            <Prose>
-              The rules and when each was fixed are dated in <C>docs/DECISIONS.md</C> and in Table 1 of the note. Those times come from our own git
-              commits and file timestamps, not from an independent record, and one person both ran the experiments and wrote the rules.
-            </Prose>
+          <Block id="setup" title="Experimental setup">
+            <div className="grid max-w-[40rem] gap-5">
+              <div>
+                <h3 className="text-sm font-medium text-fg">Model &amp; Training</h3>
+                <p className="mt-1.5 leading-relaxed text-muted">
+                  Particle flow network (PFN) matching ATLAS&rsquo;s {setup.atlas_year.d} study ({setup.params.d} parameters), trained with Adam,
+                  batch {setup.batch.d}, strict single-precision arithmetic, early stopping with patience {setup.patience.d}, and a{" "}
+                  {setup.cap.d}-million-jet cap. Each jet&rsquo;s loss is scaled by its training weight; systematic-variation sets are never used in
+                  training.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-medium text-fg">Evaluation</h3>
+                <p className="mt-1.5 leading-relaxed text-muted">
+                  Training sets of {setup.sizes.map((s) => s.d).join(", ")} million jets from CERN Open Data record 80030. R50 and every uncertainty
+                  are evaluated on the same {setup.test_jets.d} million nominal test jets.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-medium text-fg">Uncertainty Calculation</h3>
+                <p className="mt-1.5 leading-relaxed text-muted">
+                  Follows ATLAS&rsquo;s approximate procedure, verified against the official <C>calc.py</C> on fixed predictions, reporting cluster,
+                  track, modelling, scale, and total uncertainty.
+                </p>
+              </div>
+            </div>
+            <div className="max-w-[40rem]">
+              <Fold title="Statistical controls">
+                <p>
+                  Each component is the relative change in R50 with the working point re-chosen per sample, keeping the larger of up and down and
+                  combining components in quadrature.
+                </p>
+                <p>
+                  Three controls sit on top of the ATLAS procedure: noise floors from a random-halves null test, paired detector comparisons matching
+                  jets by event number, label, transverse momentum and pseudorapidity, and a {setup.replicas.d}-replica joint bootstrap shared across
+                  all compared models.
+                </p>
+                <p>
+                  Test rules and their timestamps are recorded in <C>docs/DECISIONS.md</C> and Table 1 of the note, derived from repository history
+                  and file timestamps; one researcher wrote the rules and ran the experiments.
+                </p>
+              </Fold>
+            </div>
           </Block>
 
-          <Block id="codes" title="Code names in the repository">
-            <Tbl head={["In the repository", "On this site"]} rows={CODES.map(([code, plain]) => [<C key={code}>{code}</C>, plain])} />
+          <Block id="codes" title="Experiment terminology">
+            <Tbl
+              head={["Term", "Meaning"]}
+              rows={TERMINOLOGY.map(([code, plain]) => [<C key={code}>{code}</C>, plain])}
+            />
           </Block>
 
-          <Block id="first-test" title="First test: one training per set-up">
+          <Block id="first-test" title="Initial experiments: data size and input information">
             <Tbl
               mono
-              caption="The first training (seed zero) of each set-up. Errors: one standard deviation from the joint bootstrap only."
-              head={["Run", "Set-up", "R50", "Total (%)", "Modelling (%)"]}
+              caption="Single training run per configuration. Values show R50 and uncertainties (1σ joint bootstrap)."
+              head={["Run", "Configuration", "R50", "Total (%)", "Modelling (%)"]}
               rows={FIRST.map(([tag, what]) => [
                 <C key={tag}>{tag}</C>,
                 what,
@@ -249,8 +265,8 @@ export default function Researchers() {
             />
             <Tbl
               mono
-              caption={`Rule 3. Each B point against the A trend at its own R50; pull = difference / error. H0 is rejected only above ${h0.threshold.d}. None is, so H0 is not rejected.`}
-              head={["Quantity", "B point", "R50", "Trend", "Difference", "Bootstrap", "Seed term", "Error", "Pull"]}
+              caption={`Reduced-input runs compared against the all-constituent trend at matched R50 (pull = difference / combined error). Threshold: ${h0.threshold.d}; none exceeds it, so the accuracy-only baseline is not rejected.`}
+              head={["Quantity", "Configuration", "R50", "Trend", "Difference", "Bootstrap", "Seed term", "Error", "Pull"]}
               rows={(["total", "model"] as const).flatMap((q) =>
                 (["noE", "c20", "f002"] as const).map((b) => {
                   const p = h0.pulls[q][b];
@@ -260,10 +276,10 @@ export default function Researchers() {
             />
           </Block>
 
-          <Block id="f1" title="Follow-up F1: training noise at 3 million jets">
+          <Block id="f1" title="Training variability at 3M jets">
             <Tbl
               mono
-              caption="Five seeds of the all-constituent 3M run. Mean and seed standard deviation across trainings; bootstrap = the error of a single training from resampling; offset = laptop minus Colab mean, with the bound it rules out; last column = the same start retrained on the laptop, minus the Colab training."
+              caption="Five independent 3M-jet trainings. Seed s.d. measures variation across trained models, while Bootstrap measures statistical uncertainty of a single evaluation; also shown are the laptop-minus-Colab offset (with bound) and a same-seed laptop re-run."
               head={["Component", "Mean", "Seed s.d.", "Bootstrap", "Ratio", "Offset", "Bound", "Laptop re-run"]}
               rows={F1_ROWS.map((k) => {
                 const c = f1[k] as typeof f1.R50;
@@ -272,11 +288,11 @@ export default function Researchers() {
             />
           </Block>
 
-          <Block id="f2" title="Follow-up F2: matched accuracy">
+          <Block id="f2" title="Comparing configurations at similar accuracy">
             <Tbl
               mono
-              caption="Hardest-20 at 3M minus all constituents at 1M, three deciding trainings each. The version that also includes the seed-zero runs is reported only and decides nothing."
-              head={["", "Deciding trainings", "With the seed-zero runs"]}
+              caption="Hardest-20 at 3M jets minus all-constituent at 1M jets (three deciding trainings per group; right column adds initial seed-0 runs for reference). Both input set and training size differ, so the gap is not attributed solely to particle removal."
+              head={["", "Deciding trainings", "With seed-0 runs"]}
               rows={[
                 ["R50, hardest 20", f2.r50.c20.d, f2.with_seed0.r50.c20.d],
                 ["R50, all constituents", f2.r50.all.d, f2.with_seed0.r50.all.d],
@@ -290,11 +306,11 @@ export default function Researchers() {
             />
           </Block>
 
-          <Block id="f3" title="Follow-up F3: luck against robustness">
+          <Block id="f3" title="Accuracy and uncertainty across training runs">
             <Tbl
               mono
-              caption="Descriptive, no pass or fail rule. Slope of uncertainty against ln R50 across the five 3M seeds, beside the slopes of the A trend."
-              head={["Quantity", "Slope across seeds", "A trend, 1M to 3M", "A trend, 3M to 9M"]}
+              caption="Descriptive only (no pass/fail rule). Slope of uncertainty vs. ln(R50) across the five 3M runs compared with the all-constituent data-size trend."
+              head={["Quantity", "Slope across runs", "Trend, 1M to 3M", "Trend, 3M to 9M"]}
               rows={(["total", "model"] as const).map((q) => [
                 q === "total" ? "Total" : "Modelling",
                 pm(f3[q].slope, f3[q].err),
@@ -303,7 +319,7 @@ export default function Researchers() {
               ])}
             />
             <Prose>
-              The extra looks (F2 by component, by momentum bin and with other adjustment slopes) are in{" "}
+              Exploratory component-level and transverse-momentum-bin analyses are descriptive only and recorded in{" "}
               <a className={link} href={repoFile("results/explore.log")}>
                 results/explore.log
               </a>
@@ -311,7 +327,7 @@ export default function Researchers() {
             </Prose>
           </Block>
 
-          <Block id="files" title="Files">
+          <Block id="files" title="Project files and documentation">
             <ul className="grid max-w-[40rem] border-t border-line">
               {FILES.map(([path, what]) => (
                 <li key={path} className="flex flex-col gap-1 border-b border-line py-3 sm:flex-row sm:items-baseline sm:gap-6">
@@ -324,8 +340,8 @@ export default function Researchers() {
             </ul>
           </Block>
 
-          <Block id="reproduce" title="Reproduce">
-            <Prose>From the repository root, as in section six of the technical note:</Prose>
+          <Block id="reproduce" title="Reproducing the experiments">
+            <Prose>Run from the repository root (as in section six of the technical note):</Prose>
             <Code>{REPRODUCE}</Code>
             <Code muted>{ENV}</Code>
           </Block>
