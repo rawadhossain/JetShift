@@ -1,6 +1,6 @@
 # python src/compare.py runA runB [--seeds s0 s1 s2]      (after unc_check.py and paired.py on each)
 # SPEC rule 2. Both runs were bootstrapped with the same counts per jet, so replica i of A and
-# replica i of B can be subtracted. Detector components are the paired ones (D24), modelling and
+# replica i of B can be subtracted. Detector components are the paired ones, modelling and
 # scale come from unc_check.py. The two halves draw the nominal jets separately.
 import argparse, os
 from pathlib import Path
@@ -11,7 +11,7 @@ import uncertainty as U
 root = Path(os.environ["DATA_DIR"])
 COMPS = ["es", "cer", "cpos", "cluster", "eff", "fake", "bias", "track",
          "sig_model", "bkg_ps", "bkg_had", "bkg_model", "model", "scale", "total"]
-REPLICAS = 200  # D34
+REPLICAS = 200  # fixed before any result
 
 
 def load(run):

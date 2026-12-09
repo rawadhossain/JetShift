@@ -2,7 +2,7 @@
 # Mirrors the official train.py: Adam with a fixed lr, batch 256, weighted BCE, and the
 # best-val-loss weights are the ones used for testing (its only callback is ModelCheckpoint).
 # Everything goes to $DATA_DIR, nothing to the repo. Resumes from last.pt after a crash,
-# and only with the settings the run started with (D31).
+# and only with the settings the run started with.
 import argparse, json, os, random, subprocess, sys, time
 from pathlib import Path
 import numpy as np
@@ -20,7 +20,7 @@ p.add_argument("--epochs", type=int)  # 30, or whatever --max-jets allows
 p.add_argument("--batch", type=int, default=256)
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--tag")  # run name, so a rerun does not resume or overwrite an older run
-p.add_argument("--val-files", action="store_true")  # validate on files 090-099 (D18)
+p.add_argument("--val-files", action="store_true")  # always validate on files 090-099
 p.add_argument("--patience", type=int)
 p.add_argument("--max-jets", type=int)
 p.add_argument("--no-energy", action="store_true")

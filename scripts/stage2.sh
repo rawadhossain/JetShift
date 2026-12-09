@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # bash scripts/stage2.sh <tag>
-# One Stage 2 run. The flags live here and nowhere else (D31); rerun the same line to resume.
+# One Stage 2 run. The flags live here and nowhere else; rerun the same line to resume.
 set -euo pipefail
 : "${DATA_DIR:?set DATA_DIR first}"
 PY=${PY:-$HOME/envs/atlas/bin/python}  # plain python on the laptop is the wrong env
@@ -23,7 +23,7 @@ case "${1:-}" in
   pfn_s2_10f_s11)     f="--train 10 --seed 11 --batch 256 --val-files --patience 10 --max-jets 270000000 --max-const 80 --min-frac 0 --test 38" ;;
   pfn_s2_10f_s12)     f="--train 10 --seed 12 --batch 256 --val-files --patience 10 --max-jets 270000000 --max-const 80 --min-frac 0 --test 38" ;;
   pfn_s2_10f_s13)     f="--train 10 --seed 13 --batch 256 --val-files --patience 10 --max-jets 270000000 --max-const 80 --min-frac 0 --test 38" ;;
-  # Colab, which has one test file; predict.py scores these properly afterwards (D28)
+  # Colab, which has one test file; predict.py scores these properly afterwards on the laptop
   pfn_s2_30f_s1)      f="--train 30 --seed 1 --batch 256 --val-files --patience 10 --max-jets 270000000 --max-const 80 --min-frac 0 --test 1" ;;
   pfn_s2_30f_s2)      f="--train 30 --seed 2 --batch 256 --val-files --patience 10 --max-jets 270000000 --max-const 80 --min-frac 0 --test 1" ;;
   pfn_s2_90f_s0)      f="--train 90 --seed 0 --batch 256 --val-files --patience 10 --max-jets 270000000 --max-const 80 --min-frac 0 --test 1" ;;

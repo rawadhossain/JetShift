@@ -151,7 +151,7 @@ explore = {"components": {text(EX, l).split("|")[1].split()[0]: dict(zip(("diff"
            "bins": [dict(zip(("lo", "hi"), (doc(EX, l, e) for e in re.findall(r"\d+", text(EX, l).split("|")[1].split("GeV")[0]))),
                          diff=row(EX, l, "GeV")[0], err=row(EX, l, "GeV")[1], filled="filled in" in text(EX, l)) for l in range(12, 26)],
            "slopes": {k: dict(zip(("slope", "adjusted"), row(EX, l, "slope"))) for k, l in (("locked", 28), ("five_vs_s0", 29), ("five_vs_four", 30))},
-           "fail_slope": doc(NOTE, 259, "45.8"), "slope_err": doc(NOTE, 259, "about 45", 45, "45")}
+           "fail_slope": doc(NOTE, 257, "45.8"), "slope_err": doc(NOTE, 257, "about 45", 45, "45")}
 
 atlas = []
 for l in range(4, 10):
@@ -164,28 +164,28 @@ for l in range(4, 10):
 
 repro = {"r50": row(R + "unc_pfn_90f_s0_200.log", 15, "R50", 1)[0], "r50_err": row(R + "unc_pfn_90f_s0_200.log", 15, "R50", 1)[1],
          "total": row(R + "unc_pfn_90f_s0_200.log", 34, "total", 1)[0], "total_err": row(R + "unc_pfn_90f_s0_200.log", 34, "total", 1)[1],
-         "atlas_r50": atlas[4]["r50_table4"], "atlas_r50_err": doc(NOTE, 64, "92.7 ± 1.8", 1.8, "1.8"), "atlas_total": atlas[4]["total"],
-         "bins_ok": doc("docs/DECISIONS.md", 53, "12 of 14", 12, "12"), "bins": doc("docs/DECISIONS.md", 53, "12 of 14", 14, "14"),
+         "atlas_r50": atlas[4]["r50_table4"], "atlas_r50_err": doc(NOTE, 62, "92.7 ± 1.8", 1.8, "1.8"), "atlas_total": atlas[4]["total"],
+         "bins_ok": doc(NOTE, 62, "12 of 14", 12, "12"), "bins": doc(NOTE, 62, "12 of 14", 14, "14"),
          "efn": row(R + "unc_efn_fix_90f_s0_200.log", 15, "R50", 1)[0], "efn_atlas": atlas[1]["r50"]}
 floor = dict(zip(("total", "_boot", "floor", "floor_err"), row(R + "pfn_s2_10f_s11_unc.log", 34, "total", 1)))
 floor.pop("_boot")
 
-TL = [(245, "2026-12-07", "21:57", "b74c164", None), (246, "2026-12-07", "23:37", "869c432", "23:59"),
-      (247, "2026-12-08", "10:31", "547ab77", None), (248, "2026-12-08", "18:11", "33ea9cc", "19:50"), (249, "2026-12-09", "09:36", "31a90be", None)]
+TL = [(243, "2026-12-07", "21:57", "b74c164", None), (244, "2026-12-07", "23:37", "869c432", "23:59"),
+      (245, "2026-12-08", "10:31", "547ab77", None), (246, "2026-12-08", "18:11", "33ea9cc", "19:50"), (247, "2026-12-09", "09:36", "31a90be", None)]
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 day = lambda d: f"{int(d[8:])} {MONTHS[int(d[5:7]) - 1]} {d[:4]}"  # 2026-12-07 as 7 Dec 2026
 timeline = [{"date": doc(NOTE, l, d, 0, day(d)), "time": doc(NOTE, l, t, 0, t), "commit": doc(NOTE, l, c, 0, c)}
             | ({"started": doc(NOTE, l, s, 0, s)} if s else {}) for l, d, t, c, s in TL]
 
-setup = {"sizes": [doc(NOTE, 70, s + "M", float(s), s) for s in ("0.3", "1", "3", "9")],
-         "hardest": doc(NOTE, 70, "20 hardest", 20, "20"), "cut_pct": doc(NOTE, 70, "0.2%", 0.2, "0.2"),
-         "max_constituents": doc(NOTE, 25, "at most 80", 80, "80"), "params": doc(NOTE, 29, "754,501"),
+setup = {"sizes": [doc(NOTE, 68, s + "M", float(s), s) for s in ("0.3", "1", "3", "9")],
+         "hardest": doc(NOTE, 68, "20 hardest", 20, "20"), "cut_pct": doc(NOTE, 68, "0.2%", 0.2, "0.2"),
+         "max_constituents": doc(NOTE, 23, "at most 80", 80, "80"), "params": doc(NOTE, 27, "754,501"),
          "params_about": calc(750000, "750,000", {"op": "about", "of": ["setup.params"]}),
-         "patience": doc(NOTE, 70, "patience 10", 10, "10"), "batch": doc(NOTE, 70, "batch 256", 256, "256"),
-         "cap": doc(NOTE, 70, "270M", 270, "270"), "test_jets": doc(NOTE, 27, "3.8 million", 3.8, "3.8"),
-         "replicas": doc(NOTE, 58, "200 replicas", 200, "200"), "atlas_year": doc(NOTE, 13, "In 2024", 2024, "2024"),
+         "patience": doc(NOTE, 68, "patience 10", 10, "10"), "batch": doc(NOTE, 68, "batch 256", 256, "256"),
+         "cap": doc(NOTE, 68, "270M", 270, "270"), "test_jets": doc(NOTE, 25, "3.8 million", 3.8, "3.8"),
+         "replicas": doc(NOTE, 56, "200 replicas", 200, "200"), "atlas_year": doc(NOTE, 11, "In 2024", 2024, "2024"),
          "pt_lo": doc(H0, 19, "350", 350, "350"), "pt_hi": doc(H0, 32, "3150", 3150, "3,150"),
-         "signal_jets": [doc(NOTE, 60, "193,792"), doc(NOTE, 60, "180,811")],
+         "signal_jets": [doc(NOTE, 58, "193,792"), doc(NOTE, 58, "180,811")],
          "signal_about": calc(190000, "190,000", {"op": "about", "of": ["setup.signal_jets"]})}
 
 # general physics facts for the glossary and section 2: from public pages, not from this project

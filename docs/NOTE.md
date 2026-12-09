@@ -2,8 +2,6 @@
 
 ### Training data, input information and training noise in ATLAS's accuracy-versus-precision trade-off
 
-Rawad Hossain, Islamic University of Technology, Dhaka
-
 **Abstract.** ATLAS found that the boosted top taggers with the best background rejection also carry the largest systematic uncertainties. We ask whether a tagger's uncertainty depends only on the accuracy it reaches or also on how it got there. With one architecture fixed, the particle flow network, we vary the training-set size, the input information and the random seed, and evaluate each network with ATLAS's approximate uncertainty procedure, adding noise floors, paired evaluation and a joint bootstrap. More training data raised R50 from 51.9 to 96.5 without lowering the uncertainty; a test fixed in advance did not reject accuracy-only dependence, but it had little power. Across five trainings, the standard deviation of R50 was 8.2 times the bootstrap error of a single evaluation. Two configurations matched in R50 under a rule fixed in advance differed by 4.18 ± 1.14 points in modelling uncertainty. They differ in both input information and training-set size, so the cause is not identified.
 
 *This is an independent study that uses ATLAS Open Data. It is not an ATLAS result. All uncertainties here follow the approximate procedure that ATLAS published with the dataset. They are not physics-analysis uncertainties.*
@@ -236,17 +234,17 @@ Training ran on a laptop GPU (NVIDIA RTX 5070, under WSL2) and on T4 GPUs throug
 
 ## Appendix A. When the rules were fixed
 
-The times come from git commits and file timestamps on the training machine. They are not independently certified, and one person both ran the experiments and wrote the rules. The D numbers refer to the decision record.
+The times come from git commits and file timestamps on the training machine. They are not independently certified, and one person both ran the experiments and wrote the rules.
 
 **Table A1. When the rules were fixed.**
 
 | Date and time (+06:00) | Commit | Fixed | State of the data at that moment |
 |---|---|---|---|
-| 2026-12-07 21:57 | b74c164 | Decision rules for the runs of Section 4.1, in their first form (D30), NaN rule (D27) | None of the runs of Section 4.1 started |
-| 2026-12-07 23:37 | 869c432 | Launch script with every flag (D31) | First of the runs of Section 4.1 started at 23:59 |
-| 2026-12-08 10:31 | 547ab77 | Final trend-test rule: interpolation per replica, training-noise term, 2.64 threshold, 200 replicas (D32-D34) | All nine runs trained and scored; validation losses seen; no R50 or uncertainty computed. The first evaluation started at 11:09 |
-| 2026-12-08 18:11 | 33ea9cc | Protocol for the runs added afterwards (D36); sensitivity checks of the runs of Section 4.1 (D35) | Results of the runs of Section 4.1 known; none of the runs added afterwards trained. The first started at 19:50 |
-| 2026-12-09 09:36 | 31a90be | Results recorded (D37) | All runs evaluated |
+| 2026-12-07 21:57 | b74c164 | Decision rules for the runs of Section 4.1, in their first form, NaN rule | None of the runs of Section 4.1 started |
+| 2026-12-07 23:37 | 869c432 | Launch script with every flag | First of the runs of Section 4.1 started at 23:59 |
+| 2026-12-08 10:31 | 547ab77 | Final trend-test rule: interpolation per replica, training-noise term, 2.64 threshold, 200 replicas | All nine runs trained and scored; validation losses seen; no R50 or uncertainty computed. The first evaluation started at 11:09 |
+| 2026-12-08 18:11 | 33ea9cc | Protocol for the runs added afterwards; sensitivity checks of the runs of Section 4.1 | Results of the runs of Section 4.1 known; none of the runs added afterwards trained. The first started at 19:50 |
+| 2026-12-09 09:36 | 31a90be | Results recorded | All runs evaluated |
 
 ## Appendix B. Preprocessing and pairing details
 
@@ -266,7 +264,7 @@ In the cluster samples every jet has a twin, except in the energy-resolution sam
 
 ## Acknowledgements
 
-The code was developed with the assistance of AI coding tools. All experimental design decisions, rules and results, with their dates, are documented in `docs/DECISIONS.md`.
+The code was developed with the assistance of AI coding tools. When each decision rule was fixed is recorded in Appendix A.
 
 ## References
 

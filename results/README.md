@@ -1,10 +1,10 @@
 # Results
 
-Text logs behind the conclusions in docs/DECISIONS.md (D37), copied unchanged from `$DATA_DIR/logs/eval/`, except explore.log. All uncertainties follow ATLAS's approximate procedure. They are not physics-analysis uncertainties.
+Text logs behind the results in docs/NOTE.md, copied unchanged from `$DATA_DIR/logs/eval/`, except explore.log. All uncertainties follow ATLAS's approximate procedure. They are not physics-analysis uncertainties.
 
 | File | What it is | Category |
 |---|---|---|
-| h0_test.log | Rule 3 on the nine Stage 2 runs: pulls, H0 verdicts, per-pT values (descriptive). Written before the D35 sensitivity block was added. | pre-registered Stage 2 |
+| h0_test.log | Rule 3 on the nine Stage 2 runs: pulls, H0 verdicts, per-pT values (descriptive). Written before the sensitivity checks were added. | pre-registered Stage 2 |
 | compare_*.log (6) | Rule 2 comparisons between two seed-0 runs, every component and pT bin. | pre-registered Stage 2 |
 | followup.log | F1, F2 and F3 of docs/FOLLOWUP.md. | locked follow-up (F1-F3) |
 | explore.log | F2 groups by component and by pT bin (src/explore.py). No verdicts. | exploratory (not pre-registered) |

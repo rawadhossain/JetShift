@@ -30,7 +30,7 @@ def load(run):
         z = np.load(root / "preds" / f"{run}_{k}.npz")
         P["nominal" if k == "test_nominal" else k] = dict(y=z["labels"], s=z["predictions"], pt=z["pt"])
     sw = []
-    for fn in sorted((root / "raw").glob("test_nominal_[0-9]*.h5"))[:38]:  # D14; paired.py uses them all
+    for fn in sorted((root / "raw").glob("test_nominal_[0-9]*.h5"))[:38]:  # paper test size; paired.py uses them all
         with h5py.File(fn) as f:
             sw.append(f["EventInfo_mcEventWeights"][:, :10])  # calc.py uses nothing past column 9
     P["nominal"]["sw"] = np.concatenate(sw)
@@ -82,7 +82,7 @@ if __name__ == "__main__":
     assert all(np.isfinite(v).all() for d in (point, err, floor) for v in d.values()), "nan/inf in results"
 
     # signed shifts: unpaired sets have to clear their floor by 2 errors, scale reuses the
-    # same jets and only has to clear 2 errors (D25)
+    # same jets and only has to clear 2 errors (reweights nominal jets, no noise floor)
     shift, res = {}, {}
     for v in [*UNPAIRED, *(x for xs in SCALE.values() for x in xs)]:
         ref, comp = UNPAIRED.get(v, ("nominal", None))

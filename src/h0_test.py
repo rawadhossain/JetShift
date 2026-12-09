@@ -1,5 +1,5 @@
 # python src/h0_test.py      (after unc_check.py and paired.py on all nine runs)
-# SPEC rule 3 (D33, D34) on the inclusive total and modelling uncertainty, and the main figure,
+# SPEC rule 3 (fixed before any result) on the inclusive total and modelling uncertainty, and the main figure,
 # written to $DATA_DIR/h0_figure.pdf and .png.
 import csv
 from pathlib import Path

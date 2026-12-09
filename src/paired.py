@@ -74,7 +74,7 @@ def load(run, common_cer):
         assert np.array_equal(y[ok], z["labels"]) and np.array_equal(pt[ok], z["pt"]), k
         pred = z["predictions"]
         assert np.isfinite(pred).all() and np.isfinite(z["pt"]).all(), k
-        if common_cer and k == "cer":  # sensitivity check on D27: drop jets that are NaN in any Stage 2 run
+        if common_cer and k == "cer":  # sensitivity check: drop jets that are NaN in any Stage 2 run
             cfgs = (json.loads(f.read_text()) for f in root.glob("runs/pfn_s2_*/config.json"))
             every = np.ones(len(y), bool)
             for n_const, min_frac, no_energy in {(c["max_const"], c["min_frac"], c["no_energy"]) for c in cfgs}:
@@ -153,7 +153,7 @@ if __name__ == "__main__":
            **{f"R_{k}": R[k] for k in U.DETECTOR}, **{f"rep_{k}": np.array([r[k] for r in reps]) for k in U.DETECTOR},
            **{f"res_{k}": v for k, v in flags.items()}}
     assert all(np.isfinite(v).all() for v in [*out.values(), *(un[f"{w}_{k}"] for w in ("point", "floor") for k in comps)]), "non-finite value"
-    np.savez(root / f"paired_{run}{'_cc' if common else ''}.npz", **out)  # never over the D27 result
+    np.savez(root / f"paired_{run}{'_cc' if common else ''}.npz", **out)  # never overwrite the main result
     yes = lambda flag: "resolved" if flag else "not resolved"
 
     def row(name, k, i):

@@ -1,7 +1,7 @@
 # python src/predict.py [run ...] [--sets cer ...]      (default: the two reference runs, all sets)
 # Runs over test_nominal and every evaluation set, one npz per model and set in $DATA_DIR/preds.
 # A test_nominal file left by training is kept and only compared with; a run copied back from
-# Colab has none, so it is written here (D28).
+# Colab has none, so it is written here (all scoring happens on the laptop).
 import argparse, os
 from pathlib import Path
 import numpy as np

@@ -41,8 +41,11 @@ export default function About() {
 
         <Section title="How it was made">
           <p>
-            The code was developed with the assistance of AI coding tools. All experimental design decisions, rules and results, with their dates, are
-            documented in the project&rsquo;s <a className={link} href={`${SITE.repo}/blob/main/docs/DECISIONS.md`}>decision log</a>.
+            The code was developed with the assistance of AI coding tools. When each decision rule was fixed is recorded in Appendix A of the{" "}
+            <a className={link} href={SITE.note}>
+              technical note
+            </a>
+            .
           </p>
         </Section>
 

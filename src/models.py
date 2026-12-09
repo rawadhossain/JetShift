@@ -1,6 +1,6 @@
 # EFN and PFN as in energyflow. EFN weights each particle by the raw log pT feature (the
 # official train.py does this), PFN just masks padding. The PFN is 3x250 / 3x500, which gives the
-# paper's 754,501 parameters; the official train.py has 5/5 (D12).
+# paper's 754,501 parameters; the official train.py has 5/5 (the paper uses 3/3).
 import torch
 from torch import nn
 

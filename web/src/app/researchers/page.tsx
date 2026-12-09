@@ -38,7 +38,6 @@ const F1_ROWS = Object.keys(f1).filter((k) => !k.startsWith("atlas")) as (keyof 
 
 const FILES: [string, string][] = [
   ["docs/NOTE.md", "the technical note"],
-  ["docs/DECISIONS.md", "every decision, dated; D37 holds the results"],
   ["docs/FOLLOWUP.md", "the locked follow-up protocol"],
   ["docs/SPEC.md", "the plan and the pre-registered rules"],
   ["results/README.md", "the text logs, each mapped to its kind of result"],
@@ -235,8 +234,7 @@ export default function Researchers() {
                   all compared models.
                 </p>
                 <p>
-                  Test rules and their timestamps are recorded in <C>docs/DECISIONS.md</C> and Table 1 of the note, derived from repository history
-                  and file timestamps; one researcher wrote the rules and ran the experiments.
+                  Test rules and their timestamps are in Appendix A of the note, derived from repository history.
                 </p>
               </Fold>
             </div>

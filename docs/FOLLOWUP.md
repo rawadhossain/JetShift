@@ -1,8 +1,8 @@
 # Follow-up study
 
-Locked on 2026-12-08, before any follow-up run was trained (D36). This study is separate from the pre-registered Stage 2 test. That test stays as reported (H0 not rejected for total and for modelling uncertainty, SPEC rule 3), and nothing here changes it. The hypotheses below come from looking at the Stage 2 results.
+ This study is separate from the pre-registered Stage 2 test. That test stays as reported (H0 not rejected for total and for modelling uncertainty, SPEC rule 3), and nothing here changes it. The hypotheses below come from looking at the Stage 2 results.
 
-All uncertainties follow the same approximate procedure as Stage 2 (D3). Values are inclusive.
+All uncertainties follow the same approximate procedure as Stage 2. Values are inclusive.
 
 ## New runs
 
@@ -16,7 +16,7 @@ All on the laptop, with the Stage 2 code and settings, started only through `bas
 
 The 1M group has its own seed numbers because the hardest-20 and all-constituent PFNs have the same architecture and input size, so equal seeds would give identical initial weights.
 
-Evaluation is as in Stage 2: predict.py, unc_check.py and paired.py with 200 replicas, NaN jets dropped per model (D27). src/followup.py computes F1 to F3.
+Evaluation is as in Stage 2: predict.py, unc_check.py and paired.py with 200 replicas, NaN jets dropped per model. src/followup.py computes F1 to F3.
 
 ## Stopping rule
 
@@ -30,7 +30,7 @@ Five distinct seeds at 3M: s0, s3, s4 (laptop) and s1, s2 (Colab).
 - Platform offset: mean(laptop) minus mean(Colab). Its error is s × √(1/3 + 1/2), with s the pooled standard deviation (3 degrees of freedom). The offset counts as detected only if |offset| > t(0.975, 3) × error, with t = 3.18. Otherwise we report the bound |offset| + 3.18 × error.
 - Same-seed cross-check: s1lap minus s1, with its joint bootstrap error. s1lap is used for nothing else. It is not in the spread, the platform groups or F3.
 
-Laptop training repeats bitwise (D31, checked on a 2-epoch kill and resume test on the GPU), so s1lap minus s1 isolates hardware arithmetic, together with any library versions that differ on Colab, which were not recorded. Training runs diverge from small differences, though, so one pair can only show whether the hardware acts like a reseed. It cannot show a systematic offset. The two config.json files differ in `test` (38 and 1), a flag that only picks the files scored after training and touches neither the weights nor the random state.
+Laptop training repeats bitwise (checked on a 2-epoch kill and resume test on the GPU), so s1lap minus s1 isolates hardware arithmetic, together with any library versions that differ on Colab, which were not recorded. Training runs diverge from small differences, though, so one pair can only show whether the hardware acts like a reseed. It cannot show a systematic offset. The two config.json files differ in `test` (38 and 1), a flag that only picks the files scored after training and touches neither the weights nor the random state.
 
 ### R50 spread against ATLAS
 
