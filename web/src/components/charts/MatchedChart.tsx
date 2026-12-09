@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { scaleLinear } from "d3-scale";
-import { R, abs, pm, runs, words, type Leaf } from "@/lib/data";
+import { R, abs, one, pm1, runs, words, type Leaf } from "@/lib/data";
 import { ErrorBars, LegendItem, Marker, Point, Tooltip, useWidth, type Shape, type Style, type Tip } from "./chart";
 
 const { f2, groups, setup } = R;
@@ -60,7 +60,7 @@ export function MatchedChart({ step }: { step: 0 | 1 | 2 }) {
   const ghost = { x: c20.x, y: y(groups.c20_deciding.model.v - f2.adjusted.v) };
   const slope = (ghost.y - all.y) / Math.log(SETS[0].x.v / SETS[1].x.v);
   const pathY = (r: number) => all.y + slope * Math.log(r / SETS[1].x.v);
-  const describe = (p: P) => [`Background rejection ${pm(p.x, p.dx)}`, `Modelling uncertainty ${pm(p.y, p.dy)}%`];
+  const describe = (p: P) => [`Background rejection ${pm1(p.x, p.dx)}`, `Modelling uncertainty ${pm1(p.y, p.dy)}%`];
   const right = Math.max(c20.x, all.x) + (narrow ? 16 : 34);
 
   // reduced motion: steps still change, but jump instead of glide (decided in the browser, so the
@@ -105,20 +105,20 @@ export function MatchedChart({ step }: { step: 0 | 1 | 2 }) {
             show={step === 0}
             d={`M${c20.x},${strip - 44}v-6H${all.x}v6`}
             x={(c20.x + all.x) / 2} y={strip - 76} anchor="middle"
-            label={[pm(f2.r50.diff, f2.r50.err), "matched under the rule"]}
+            label={[pm1(f2.r50.diff, f2.r50.err), "matched under the rule"]}
           />
           <Bracket
             show={step === 1}
             d={`M${right - 6},${c20.y}h6V${all.y}h-6`}
             x={right + 8} y={(c20.y + all.y) / 2 - 6}
-            label={[`${abs(f2.model.diff)} ± ${f2.model.err.d}`, "points lower"]}
+            label={[`${abs(one(f2.model.diff))} ± ${one(f2.model.err).d}`, "points lower"]}
           />
           <Bracket
             show={step === 2}
             d={`M${c20.x - 22},${c20.y}h-6V${ghost.y}h6`}
             // a phone has no room left of the bracket, so the label sits in the empty top-left corner
             x={narrow ? m.l + 6 : c20.x - 34} y={narrow ? ghost.y - 44 : ghost.y - 12} anchor={narrow ? "start" : "end"} inline={!narrow}
-            label={[abs(f2.adjusted), "still lower"]}
+            label={[abs(one(f2.adjusted)), "still lower"]}
           />
 
           {POINTS.map((p) => {

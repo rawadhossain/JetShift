@@ -13,7 +13,8 @@ const bez = (p: number[][], t: number) =>
   [0, 1].map((k) => (1 - t) ** 3 * p[0][k] + 3 * (1 - t) ** 2 * t * p[1][k] + 3 * (1 - t) * t ** 2 * p[2][k] + t ** 3 * p[3][k]);
 
 // Two routes from the same start to the same accuracy. Along the data route the dots crowd
-// together (more jets); along the other they thin out and grow (fewer, harder particles).
+// together (more jets); along the other they thin out and grow (fewer, harder particles, though that
+// set-up also trained on more jets than the one it was matched with).
 export function Routes() {
   const [ref, width] = useWidth(720);
   const box = useRef<SVGSVGElement>(null);
@@ -29,7 +30,7 @@ export function Routes() {
 
   const routes = [
     { color: "var(--all)", y: mid - h * 0.21, label: ["More training data"], dots: Array.from({ length: 16 }, (_, k) => [Math.sqrt((k + 1) / 17), 2]) },
-    { color: "var(--c20)", y: mid + h * 0.21, label: ["Fewer particles per jet", "(the hardest ones)"], dots: Array.from({ length: 7 }, (_, k) => [((k + 1) / 8) ** 1.5, 1.6 + k * 0.45]) },
+    { color: "var(--c20)", y: mid + h * 0.21, label: ["Fewer particles, more data"], dots: Array.from({ length: 7 }, (_, k) => [((k + 1) / 8) ** 1.5, 1.6 + k * 0.45]) },
   ].map((r) => ({ ...r, p: [S, [S[0] + D * 0.38, S[1]], [S[0] + D * 0.5, r.y], [T, r.y]] }));
 
   return (
@@ -41,7 +42,7 @@ export function Routes() {
             width={width}
             height={h}
             role="img"
-            aria-label="Illustration: two routes, more training data and fewer particles per jet, arrive at the same accuracy. Each ends in an uncertainty band whose width is the open question."
+            aria-label="Illustration: two routes arrive at the same accuracy, one through more training data, the other through fewer particles per jet with more data. Each ends in an uncertainty band whose width is the open question."
             className="block overflow-visible"
           >
             <line x1={m.l} x2={width - 6} y1={h - m.b} y2={h - m.b} stroke="var(--line-strong)" />

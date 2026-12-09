@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { scaleLinear, scaleLog } from "d3-scale";
-import { R, abs, pm, runs, type Leaf } from "@/lib/data";
+import { R, abs, one, pm1, runs, type Leaf } from "@/lib/data";
 import { ErrorBars, LegendItem, Marker, Point, Toggle, Tooltip, useWidth, type Shape, type Style, type Tip } from "./chart";
 
 const { h0, setup } = R;
@@ -53,7 +53,7 @@ export function DataPathChart({ step }: { step: number }) {
     ...REDUCED.map((r) => ({ key: r.tag, x: runs[r.tag].r50, y: runs[r.tag][q], dx: runs[r.tag].r50_bar, dy: runs[r.tag][`${q}_bar`], title: `${r.name}, ${setup.sizes[2].d} million jets`, shape: r.shape as Shape, style: r.style as Style, color: r.color, show: 2 })),
     ...(q === "total" ? R.atlas.map((a) => ({ key: a.name, x: a.r50, y: a.total, title: `ATLAS, published: ${a.name}`, shape: "square" as Shape, style: "filled" as Style, color: "var(--atlas)", show: 3 })) : []),
   ];
-  const describe = (p: P) => [`Background rejection ${p.dx ? pm(p.x, p.dx) : p.x.d}`, `${yName} ${p.dy ? pm(p.y, p.dy) : p.y.d}%`];
+  const describe = (p: P) => [`Background rejection ${p.dx ? pm1(p.x, p.dx) : one(p.x).d}`, `${yName} ${p.dy ? pm1(p.y, p.dy) : one(p.y).d}%`];
   const at = (tag: string) => ({ x: x(runs[tag].r50.v), y: y(runs[tag][q].v) });
   const path = "M" + PATH.map((p) => `${at(p.tag).x},${at(p.tag).y}`).join("L");
   const c20 = h0.pulls[q].c20;
@@ -110,7 +110,7 @@ export function DataPathChart({ step }: { step: number }) {
             })}
             <motion.g initial={false} animate={{ opacity: step === 2 ? 1 : 0, x: at("30f_c20_s0").x + 14, y: at("30f_c20_s0").y - 26 }} transition={move} aria-hidden="true">
               <text fontSize={12} fill="var(--fg)">
-                <tspan className="font-mono">{`${abs(c20.diff)} ± ${c20.err.d}`}</tspan>
+                <tspan className="font-mono">{`${abs(one(c20.diff))} ± ${one(c20.err).d}`}</tspan>
                 <tspan x={0} dy="1.3em" className="fill-muted">below the path</tspan>
               </text>
             </motion.g>

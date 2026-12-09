@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "motion/react";
 import { ENTRY, firstSentence } from "@/content/glossary";
-import type { Leaf } from "@/lib/data";
+import { KIND, type Kind, type Leaf } from "@/lib/data";
 
 // Opens on click, tap or keyboard; on a mouse it also opens on hover.
 function Pop({ trigger, children, className }: { trigger: React.ReactNode; children: React.ReactNode; className: string }) {
@@ -39,15 +39,6 @@ function Pop({ trigger, children, className }: { trigger: React.ReactNode; child
     </Popover.Root>
   );
 }
-
-export type Kind = "first" | "followup" | "followup-descriptive" | "extra";
-
-const KIND: Record<Kind, { label: string; locked: boolean; text: string }> = {
-  first: { label: "Planned in advance", locked: true, text: "The rules for this test were written down before any accuracy or uncertainty was measured." },
-  followup: { label: "Follow-up, planned in advance", locked: true, text: "Written after the first test, but before any of its trainings ran." },
-  "followup-descriptive": { label: "Follow-up, descriptive", locked: true, text: "Planned before its trainings ran, and reported as a description, with no pass or fail rule." },
-  extra: { label: "Extra look", locked: false, text: "Not planned in advance. Useful for understanding, not for deciding anything." },
-};
 
 export function Chip({ kind }: { kind: Kind }) {
   const { label, locked, text } = KIND[kind];
@@ -98,8 +89,9 @@ export function Term({ id, children }: { id: string; children: React.ReactNode }
 }
 
 // A big number (its size, without sign) that counts up once it scrolls into view. Screen readers and the
-// number check get the leaf's own display string; the animated digits are decoration.
-export function KeyNumber({ leaf, children }: { leaf: Leaf; children: React.ReactNode }) {
+// number check get the leaf's own display string; the animated digits are decoration. With `from`, it
+// reads "from → to" and only the second number counts.
+export function KeyNumber({ leaf, from, unit = "", children }: { leaf: Leaf; from?: Leaf; unit?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.6 });
   const size = Math.abs(leaf.v);
@@ -111,10 +103,11 @@ export function KeyNumber({ leaf, children }: { leaf: Leaf; children: React.Reac
   }, [seen, size]);
   return (
     <div ref={ref}>
-      <p className="font-display tabular text-[4rem] leading-none text-fg sm:text-[5.5rem]" data-nocheck="" aria-hidden="true">
-        <NumberFlow value={value} locales="en-US" format={{ minimumFractionDigits: places, maximumFractionDigits: places }} spinTiming={{ duration: 1100, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }} />
+      <p className={`font-display tabular leading-none text-fg ${from ? "text-[3rem] sm:text-[4.25rem]" : "text-[4rem] sm:text-[5.5rem]"}`} data-nocheck="" aria-hidden="true">
+        {from && <span className="text-muted">{from.d} → </span>}
+        <NumberFlow value={value} suffix={unit} locales="en-US" format={{ minimumFractionDigits: places, maximumFractionDigits: places }} spinTiming={{ duration: 1100, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }} />
       </p>
-      <p className="sr-only">{leaf.d.replace("−", "")}</p>
+      <p className="sr-only">{from && `${from.d} to `}{leaf.d.replace("−", "")}{unit}</p>
       <div className="mt-3 max-w-xs text-sm leading-relaxed text-muted">{children}</div>
     </div>
   );
