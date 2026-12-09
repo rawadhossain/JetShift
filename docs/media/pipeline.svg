@@ -1,55 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="236" viewBox="0 0 960 236">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="266" viewBox="0 0 960 266">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="#7c8598" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
     </marker>
   </defs>
-  <rect width="960" height="236" rx="14" fill="#0a0c11" />
+  <rect width="960" height="266" rx="14" fill="#0a0c11" />
   <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
     <!-- Step 1: Data -->
-    <rect x="24" y="34" width="186" height="168" rx="10" fill="#10131a" stroke="rgba(255,255,255,0.12)" />
+    <rect x="24" y="34" width="186" height="188" rx="10" fill="#10131a" stroke="rgba(255,255,255,0.12)" />
     <text x="40" y="60" fill="#7af0c4" font-size="11" font-family="ui-monospace, monospace" font-weight="600">01 · DATA</text>
     <text x="40" y="84" fill="#e9ebf0" font-size="14" font-weight="600">ATLAS Open Data</text>
     <text x="40" y="106" fill="#a6aebd" font-size="12">CERN Record 80030</text>
-    <text x="40" y="132" fill="#7c8598" font-size="11.5">Up to 80 UFO constituents</text>
-    <text x="40" y="150" fill="#7c8598" font-size="11.5">per large-radius jet</text>
-    <text x="40" y="176" fill="#7c8598" font-size="11">No training on variations</text>
+    <text x="40" y="132" fill="#7c8598" font-size="11.5">Up to 80 particles per jet</text>
+    <text x="40" y="158" fill="#7c8598" font-size="11">No training on variations</text>
 
-    <line x1="210" y1="118" x2="244" y2="118" stroke="#7c8598" stroke-width="1.5" marker-end="url(#arrow)" />
+    <line x1="210" y1="128" x2="244" y2="128" stroke="#7c8598" stroke-width="1.5" marker-end="url(#arrow)" />
 
     <!-- Step 2: Fixed Architecture & Variations -->
-    <rect x="248" y="24" width="234" height="188" rx="10" fill="#10131a" stroke="rgba(122,240,196,0.3)" />
+    <rect x="248" y="24" width="234" height="218" rx="10" fill="#10131a" stroke="rgba(122,240,196,0.3)" />
     <text x="264" y="50" fill="#7af0c4" font-size="11" font-family="ui-monospace, monospace" font-weight="600">02 · FIXED ARCHITECTURE</text>
     <text x="264" y="74" fill="#e9ebf0" font-size="14" font-weight="600">Particle Flow Network</text>
-    <text x="264" y="94" fill="#a6aebd" font-size="12">754,501 params · 270M-jet cap</text>
+    <text x="264" y="94" fill="#a6aebd" font-size="12">As in the ATLAS paper</text>
     <line x1="264" y1="108" x2="466" y2="108" stroke="rgba(255,255,255,0.08)" />
     <circle cx="270" cy="128" r="3" fill="#6cb4ff" />
     <text x="280" y="132" fill="#e9ebf0" font-size="12">Data size: 0.3M, 1M, 3M, 9M</text>
     <circle cx="270" cy="154" r="3" fill="#f2a93b" />
-    <text x="280" y="158" fill="#e9ebf0" font-size="12">Inputs: all, no E, top 20, pT cut</text>
-    <circle cx="270" cy="180" r="3" fill="#7af0c4" />
-    <text x="280" y="184" fill="#e9ebf0" font-size="12">Seeds: 5× at 3M · 3+3 matched</text>
+    <text x="280" y="158" fill="#e9ebf0" font-size="12">Inputs: all particles,</text>
+    <text x="280" y="174" fill="#e9ebf0" font-size="12">no energies, hardest 20,</text>
+    <text x="280" y="190" fill="#e9ebf0" font-size="12">soft particles removed</text>
+    <circle cx="270" cy="208" r="3" fill="#7af0c4" />
+    <text x="280" y="212" fill="#e9ebf0" font-size="12">Repeat trainings with</text>
+    <text x="280" y="228" fill="#e9ebf0" font-size="12">new random seeds</text>
 
-    <line x1="482" y1="118" x2="516" y2="118" stroke="#7c8598" stroke-width="1.5" marker-end="url(#arrow)" />
+    <line x1="482" y1="128" x2="516" y2="128" stroke="#7c8598" stroke-width="1.5" marker-end="url(#arrow)" />
 
     <!-- Step 3: Common Evaluation -->
-    <rect x="520" y="34" width="188" height="168" rx="10" fill="#10131a" stroke="rgba(255,255,255,0.12)" />
+    <rect x="520" y="34" width="188" height="188" rx="10" fill="#10131a" stroke="rgba(255,255,255,0.12)" />
     <text x="536" y="60" fill="#7af0c4" font-size="11" font-family="ui-monospace, monospace" font-weight="600">03 · EVALUATION</text>
     <text x="536" y="84" fill="#e9ebf0" font-size="14" font-weight="600">Common Test Set</text>
     <text x="536" y="106" fill="#a6aebd" font-size="12">3.8M nominal jets</text>
-    <text x="536" y="132" fill="#7c8598" font-size="11.5">R50 at 50% signal eff.</text>
-    <text x="536" y="150" fill="#7c8598" font-size="11.5">+ detector, modelling,</text>
-    <text x="536" y="168" fill="#7c8598" font-size="11.5">and scale variation sets</text>
+    <text x="536" y="132" fill="#7c8598" font-size="11">R50 at 50% signal eff.</text>
+    <text x="536" y="150" fill="#7c8598" font-size="11">and under changed detector</text>
+    <text x="536" y="168" fill="#7c8598" font-size="11">and simulation settings</text>
 
-    <line x1="708" y1="118" x2="742" y2="118" stroke="#7c8598" stroke-width="1.5" marker-end="url(#arrow)" />
+    <line x1="708" y1="128" x2="742" y2="128" stroke="#7c8598" stroke-width="1.5" marker-end="url(#arrow)" />
 
     <!-- Step 4: Uncertainty & Controls -->
-    <rect x="746" y="34" width="190" height="168" rx="10" fill="#10131a" stroke="rgba(255,255,255,0.12)" />
+    <rect x="746" y="34" width="190" height="188" rx="10" fill="#10131a" stroke="rgba(255,255,255,0.12)" />
     <text x="762" y="60" fill="#7af0c4" font-size="11" font-family="ui-monospace, monospace" font-weight="600">04 · UNCERTAINTY</text>
     <text x="762" y="84" fill="#e9ebf0" font-size="14" font-weight="600">ATLAS Procedure +</text>
     <text x="762" y="106" fill="#a6aebd" font-size="12">Statistical Controls</text>
-    <text x="762" y="132" fill="#7c8598" font-size="11.5">· Random-halves noise floor</text>
-    <text x="762" y="150" fill="#7c8598" font-size="11.5">· Paired detector twins</text>
-    <text x="762" y="168" fill="#7c8598" font-size="11.5">· 200-replica joint bootstrap</text>
+    <text x="762" y="132" fill="#7c8598" font-size="11.5">· Noise floor from</text>
+    <text x="771" y="148" fill="#7c8598" font-size="11.5">random halves</text>
+    <text x="762" y="170" fill="#7c8598" font-size="11.5">· Each jet compared with</text>
+    <text x="771" y="186" fill="#7c8598" font-size="11.5">its own variation</text>
+    <text x="762" y="208" fill="#7c8598" font-size="11.5">· 200-replica joint bootstrap</text>
   </g>
 </svg>
