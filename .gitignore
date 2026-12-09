@@ -1,8 +1,26 @@
+# Python bytecode and caches
 __pycache__/
-src/__pycache__/
-*.pyc
-src/__pycache__ 
-tests/__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Node / Next.js / Vercel
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
 # data, checkpoints, predictions and logs live in $DATA_DIR; this catches strays
 *.h5
 *.h5.gz
