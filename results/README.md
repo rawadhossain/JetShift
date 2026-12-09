@@ -8,6 +8,7 @@ Text logs behind the conclusions in docs/DECISIONS.md (D37), copied unchanged fr
 | compare_*.log (6) | Rule 2 comparisons between two seed-0 runs, every component and pT bin. | pre-registered Stage 2 |
 | followup.log | F1, F2 and F3 of docs/FOLLOWUP.md. | locked follow-up (F1-F3) |
 | explore.log | F2 groups by component and by pT bin (src/explore.py). No verdicts. | exploratory (not pre-registered) |
+| unc_pfn_90f_s0_200.log, unc_efn_fix_90f_s0_200.log | The 9M PFN and EFN reproduction runs: R50, components, noise floors (src/unc_check.py, 200 replicas). Copied unchanged from `$DATA_DIR`. | Stage 1 reproduction |
 | `<run>_unc.log`, `<run>_paired.log` | Per-run components, noise floors and rule 1 labels. `unc` is unpaired, `paired` has the detector terms on matched jets. | see below |
 
 Per-run logs, all names starting `pfn_s2_`:
