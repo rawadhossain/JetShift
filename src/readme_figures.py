@@ -94,7 +94,7 @@ for i, t in enumerate(five):
     x, e = runs[t]["r50"]["v"], runs[t]["r50_boot"]["v"]
     left.errorbar(x, i + 1, xerr=e, fmt="o", color=AMBER, ecolor=BLUE, ms=8, mec=BG, capsize=4, elinewidth=2)
     left.text(x + (-1.2 if x > 90 else 1.2), i + 1, one(x), color=FG, va="center", ha="right" if x > 90 else "left", fontsize=10.5, family=MONO)
-left.set(xlim=(70, 98), xticks=[75, 80, 85, 90, 95], ylim=(5.6, -0.1), yticks=range(1, 6), yticklabels=[f"training {i}" for i in range(1, 6)])
+left.set(xlim=(70, 98), xticks=[75, 80, 85, 90, 95], ylim=(5.6, -0.1), yticks=range(1, 6), yticklabels=[f"training {int(t.rsplit('_s', 1)[1]) + 1}" for t in five])  # numbered as in the note
 left.grid(axis="y", visible=False)
 left.set_xlabel("R50 (small blue bars: statistical error of one evaluation, ±1σ)", color=MUTED, fontsize=11, labelpad=10)
 mono_ticks(left)

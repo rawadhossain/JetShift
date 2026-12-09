@@ -147,3 +147,6 @@ python tests/test_followup.py                  # unit tests for the retraining s
 
 1. ATLAS Collaboration, *"Accuracy versus precision in boosted top tagging with the ATLAS detector"*, JINST 19 (2024) P08018, [arXiv:2407.20127](https://arxiv.org/abs/2407.20127).
 2. ATLAS Collaboration, *"ATLAS top tagging open data set with systematic uncertainties"*, CERN Open Data Portal (2024), record 80030, [DOI:10.7483/OPENDATA.ATLAS.SOAY.LABE](https://doi.org/10.7483/OPENDATA.ATLAS.SOAY.LABE).
+3. L. Favaro, T. Plehn, H. Qu and J. Spinner, *"Virtues and Vices of Equivariant Transformers"*, arXiv preprint (2026), [arXiv:2608.02735](https://arxiv.org/abs/2608.02735).
+4. R. Gambhir, M. LeBlanc and Y. Zhou, *"The Pareto Frontier of Resilient Jet Tagging"*, arXiv preprint (2025), [arXiv:2509.19431](https://arxiv.org/abs/2509.19431).
+5. M. Kumari and A. Sarkar, *"Benchmarking Machine-Learning Top Taggers from JetClass to a Full-Simulation Z′→tt̄ Search: Transfer, Extrapolation, Sensitivity and Inference Cost"*, arXiv preprint (2026), [arXiv:2611.15274](https://arxiv.org/abs/2611.15274).

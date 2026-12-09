@@ -4,116 +4,139 @@
 
 Rawad Hossain, Islamic University of Technology, Dhaka
 
-**Abstract.** ATLAS found that the boosted top taggers with the best background rejection also carry the largest systematic uncertainties. We ask whether a tagger's uncertainty depends only on its accuracy or also on how that accuracy was reached. With one architecture, the particle flow network, fixed, we vary the training-set size, the input information and the random seed, and evaluate each network with ATLAS's approximate uncertainty procedure on the public dataset, adding noise floors, paired evaluation and a joint bootstrap. More training data raised R50 from 51.9 to 96.5 without lowering the uncertainty, and the pre-registered test did not reject accuracy-only dependence, though it had little power (pre-registered Stage 2). Over five seeds, R50 scattered by eight times its bootstrap error (locked follow-up). Two configurations matched under a predefined R50 criterion differed by 4.18 ± 1.14 points in modelling uncertainty (locked follow-up). They differ in both input information and training-set size, so the cause is not identified.
+**Abstract.** ATLAS found that the boosted top taggers with the best background rejection also carry the largest systematic uncertainties. We ask whether a tagger's uncertainty depends only on the accuracy it reaches or also on how it got there. With one architecture fixed, the particle flow network, we vary the training-set size, the input information and the random seed, and evaluate each network with ATLAS's approximate uncertainty procedure, adding noise floors, paired evaluation and a joint bootstrap. More training data raised R50 from 51.9 to 96.5 without lowering the uncertainty; a test fixed in advance did not reject accuracy-only dependence, but it had little power. Across five trainings, the standard deviation of R50 was 8.2 times the bootstrap error of a single evaluation. Two configurations matched in R50 under a rule fixed in advance differed by 4.18 ± 1.14 points in modelling uncertainty. They differ in both input information and training-set size, so the cause is not identified.
 
 *This is an independent study that uses ATLAS Open Data. It is not an ATLAS result. All uncertainties here follow the approximate procedure that ATLAS published with the dataset. They are not physics-analysis uncertainties.*
 
-Each result belongs to one of three categories, and the label is given every time:
-
-- **pre-registered Stage 2**: decision rules fixed before any Stage 2 accuracy or uncertainty was computed;
-- **locked follow-up (F1-F3)**: a second protocol, written after Stage 2 and fixed before any of its runs was trained;
-- **exploratory, not pre-registered**: everything else.
-
 ## 1. Introduction
 
-In 2024 ATLAS published a simulated dataset for boosted top tagging, together with samples that vary the simulation, and used it to compare several taggers [1, 2]. A top tagger separates jets from hadronically decaying top quarks from jets started by light quarks and gluons. The paper measures accuracy as R50, the background rejection at 50% signal efficiency. It then asks how much R50 moves when the simulation changes: another parton-shower generator, a shifted calorimeter energy scale, different track reconstruction. The taggers that reject background best turned out to carry the largest uncertainties. In ATLAS's benchmark values, ParticleNet reaches R50 = 156 with a total uncertainty of 42%, while the energy flow network (EFN) reaches 24 with 26% [1, Fig. 10(b)].
+In 2024 ATLAS published a simulated dataset for boosted top tagging, with samples that vary the simulation, and used it to compare several taggers [1, 2]. A top tagger tells large-radius jets from hadronically decaying top quarks apart from jets started by light quarks and gluons. Its performance is measured as R50, the background rejection at 50% signal efficiency: the inverse of the fraction of background jets that pass when half the top jets are kept. Following [1], we call R50 the tagger's accuracy; it is a background rejection, not the fraction of jets classified correctly.
 
-This matters because a tagger is used inside an analysis. If extra rejection comes with extra sensitivity to how the simulation models jets, part of the gain is lost once systematic uncertainties are propagated. It also raises a question about cause. Is the trade-off a property of accuracy itself, so that every route to a better tagger leads to a more fragile one? Or does it depend on how the accuracy was obtained?
+ATLAS then measured how much R50 moves when the simulation changes, for example with another parton-shower generator or a shifted calorimeter energy scale. That relative change is the tagger's systematic uncertainty. The taggers that reject background best carried the largest uncertainties: ParticleNet reaches R50 = 156 with a total uncertainty of 42%, the energy flow network (EFN) 24 with 26% [1, Fig. 10(b)].
 
-Favaro, Plehn, Qu and Spinner [3] study Lorentz-equivariant transformers. An appendix of their paper evaluates resilience on the ATLAS dataset for taggers of different sizes and architectures. They estimate the error on each uncertainty by retraining three times and note that the evaluation is noisy. Gambhir, LeBlanc and Zhou [4] argue that choosing taggers on a single performance metric can favour architectures that are more model-dependent than competitive alternatives, and describe the choice as a Pareto frontier between performance and resilience. Kumari and Sarkar [5] train seven top taggers on JetClass and apply them to a Z′→tt̄ search in CMS Open Data. They report that the overall order of the taggers is preserved, and that the gaps between groups of taggers hold under retraining and within statistical uncertainties. Within groups the order can change between seeds. Their uncertainties are statistical only, and they leave detector and calibration systematics, such as the jet energy scale and resolution, for future work.
+This matters inside an analysis: if extra rejection comes with extra sensitivity to how the simulation models jets, part of the gain is lost once systematic uncertainties are propagated. It also raises a question of cause. Is the trade-off a property of accuracy itself, or does it depend on how the accuracy was obtained?
 
-This study keeps the architecture fixed and changes three other things: how much training data the network sees, how much input information it gets, and the random seed. The architecture is the particle flow network (PFN) of [1]. The starting hypothesis, H0, was that a tagger's uncertainty depends only on its R50, however that R50 was reached. Three findings came out. More training data raises R50 without lowering the uncertainty, and the pre-registered test did not reject H0, although it had little power. Retraining with a new seed moves R50 and the uncertainties far more than the statistical error of one evaluation. And two configurations matched in R50 can differ in modelling uncertainty by about four percentage points.
+Favaro, Plehn, Qu and Spinner [3] evaluate resilience on this dataset for taggers of different sizes and architectures, estimate each uncertainty's error from three retrainings, and note that the evaluation is noisy. Gambhir, LeBlanc and Zhou [4] argue that choosing taggers on one performance metric can favour more model-dependent architectures, and describe the choice as a Pareto frontier between performance and resilience. Kumari and Sarkar [5] train seven top taggers on JetClass and apply them to a Z′→tt̄ search in CMS Open Data; the overall order is preserved and the gaps between groups of taggers hold under retraining, but within groups the order can change between seeds. Their uncertainties are statistical only.
 
-## 2. Data, reproduction and method
+We keep the architecture fixed, the particle flow network (PFN) of [1], and change how much training data it sees, how much input information it gets, and its random seed. Our starting hypothesis, the *accuracy-only hypothesis*, was that a tagger's uncertainty depends only on its R50, however that R50 was reached.
 
-### Dataset and inputs
+## 2. Data and model
 
-The data are CERN Open Data record 80030 [2]. Each jet is a large-radius jet whose constituents are Unified Flow Objects (UFOs), at most 80 per jet, stored in order of decreasing pT. UFOs combine tracking and calorimeter information: charged constituents are built from tracks (with calorimeter energy at high pT), and neutral constituents are calorimeter clusters [1]. That is why the track efficiency and fake-rate variations change the inputs at all: they remove charged and merged UFOs from the jet. The dataset stores the constituents under branch names that begin with `fjet_clus_`. The full nominal training set holds 92.8 million jets and the nominal test set 10.3 million. We downloaded the first 100 training files of 100,000 jets each. Training uses files from 000 upward (3, 10, 30 or 90 files, that is 0.3M to 9M jets), and validation always uses files 090-099, whatever the training size. R50 and every uncertainty are measured on the first 3.8 million test jets, as in [1]. Each jet carries a training weight, and its loss term is multiplied by it. The systematic variation samples are never used for training.
+The data are CERN Open Data record 80030 [2]. Each jet is a large-radius jet with at most 80 constituents, stored in order of decreasing transverse momentum (pT). The constituents are Unified Flow Objects (UFOs), which combine tracking and calorimeter information: charged ones are built from tracks (with calorimeter energy at high pT), neutral ones from calorimeter clusters [1]. This is why the track variations change the inputs at all.
 
-Each constituent is described by seven features, close to those of [1]. In our code (`src/data.py`) η and φ are first shifted so that the leading constituent, the first one stored, sits at the origin, with φ wrapped into the range −π to π. The jet is then rotated so that the second constituent lies on the negative φ axis, and reflected in η if the third constituent has negative η. The other features are log pT, log E, the logarithms of the constituent's pT and energy divided by their sums over the constituents kept in that run, and R = √(η² + φ²) in this frame, which is the angular distance from the leading constituent. The paper calls R the distance from the jet axis but defines it in the same preprocessed frame, with the highest-pT constituent at the origin [1]. As in the official code, the fractions are relative to the sums over the constituents kept, which for the hardest-20 and pT-fraction runs include only the constituents those runs keep. The PFN applies the same small network to every constituent, sums the outputs and classifies the sum. We use the "3/3" PFN of the 2024 paper, with 754,501 parameters.
+We use the first 100 of the training files, 100,000 jets each, out of 92.8 million training jets. Training takes files from 000 upward, and validation always uses files 090-099. R50 and every uncertainty are measured on the first 3.8 million of the 10.3 million test jets, as in [1]. Each jet's loss term is multiplied by its training weight, and the systematic variation samples are never used for training. Each constituent has seven features, close to those of [1]: its position (η, φ) in a frame centred on the leading constituent, log pT, log E, the logarithms of its pT and energy as fractions of the jet's sums, and its angular distance R from the leading constituent (Appendix B).
 
-### Uncertainty procedure
+The PFN applies the same small network to every constituent, sums the outputs and classifies the sum. We use the "3/3" PFN of [1], with 754,501 parameters.
 
-Every variation is its own sample of jets. For each sample the threshold is chosen again to keep 50% signal efficiency, and the component is |R_var / R_ref − 1|, the relative change of R50 against a reference sample. When a variation comes as an up and a down shift, the larger change is kept. Components are added in quadrature into four groups:
+## 3. Method
+
+### 3.1 ATLAS's uncertainty procedure
+
+Every variation is its own sample of jets. For each sample the cut on the tagger output is chosen again to keep 50% signal efficiency, and the component is |R_var / R_ref − 1|, the relative change of R50 against a reference sample. Of an up and a down shift, the larger is kept. Components are added in quadrature into four groups:
 
 - cluster: energy scale, energy resolution and position resolution of the calorimeter part of the UFOs;
 - track: efficiency and fake rate, which drop charged and merged UFOs, and a bias in the charge-over-momentum of charged UFOs;
 - modelling: signal modelling (tt̄ jets showered with Pythia against Herwig), background parton shower (two shower algorithms) and background hadronisation (cluster against string model);
 - scale: initial- and final-state radiation varied through event weights.
 
-The total is the quadrature sum of the four. Where ATLAS's code and the paper text differ, we follow the code. Our implementation matches the official `calc.py` exactly: on a fixed set of saved predictions the largest difference over all components and pT bins is zero.
+The total is the quadrature sum of the four. Where ATLAS's code and paper differ, we follow the code. Our implementation matches the official `calc.py` exactly: on a fixed set of saved predictions the largest difference over all components and pT bins is zero.
 
-We added three things to the published procedure, because a single number |R_var/R_ref − 1| hides how noisy it is.
+### 3.2 Three additions
 
-First, noise floors. Because each variation is computed on a different jet sample, sampling noise alone produces a positive "uncertainty", and taking the larger of up and down pushes it further up. We measure this directly: a sample is split into random halves, one half is treated as a "variation", and the component is computed. The result is the floor that statistics alone would give. For the 1M-jet PFN with seed 11, for example, the floor of the official (unpaired) total is 4.1 ± 0.9% against a measured 30.1%.
+The published procedure gives each component without a measure of its noise, which comparing taggers needs. We added three things.
 
-Second, pairing. The detector variation samples are re-processed copies of jets in the nominal test set. We matched them by event number, label and the exact jet pT and η. In the cluster samples every jet has a twin, except in the energy-resolution sample, where 99.80% of the background jets and all signal jets do. Comparing each varied jet with its own twin removes most of the sampling noise. The track efficiency and fake-rate samples have twins for 55.9-67.3% of the background jets and for no signal jet, so there the background is paired and each side keeps its own signal to set the threshold. We call this semi-paired. The track bias sample has twins for 65.2% of the background jets and all signal jets. It is paired on the matched jets only: background jets without a twin are left out of both the variation and the reference. Paired values are used to compare our models with each other. The official unpaired values are kept for comparisons with ATLAS.
+Figure 1 shows where they sit in the chain from data to result.
 
-Third, a joint bootstrap. In each of 200 replicas every jet gets one random multiplicity, the same for every model, and the paired variations reuse the multiplicities of their nominal twins. A difference between two models can then be bootstrapped replica by replica, and the shared sampling noise cancels in it.
+![Pipeline](media/pipeline.svg)
 
-The signal modelling component deserves a warning. It rests on only 193,792 Pythia and 180,811 Herwig tt̄ jets, and above 1350 GeV the official procedure does not measure it per bin but fills it in from lower pT.
+*Figure 1. From the open dataset through training to evaluation and the statistical controls.*
 
-### Reproduction
+*Noise floors.* Each variation is computed on a different jet sample, so sampling noise alone produces a positive "uncertainty", and keeping the larger of up and down inflates it further. To measure this, we split a sample into random halves, treat one half as a "variation" and compute the component. For one 1M-jet PFN, this floor of the official (unpaired) total is 4.1 ± 0.9%, against a measured 30.1%.
 
-Before any new experiment we checked that we could reproduce the paper. Trained on 9M jets, our PFN reaches R50 = 91.4 ± 0.7 (bootstrap error), against 92.7 ± 1.8 in Table 4 of [1]. Its total uncertainty is 35.4 ± 1.0%, against 36.4% in ATLAS's benchmark file, and in 12 of 14 pT bins it agrees within two bootstrap errors with values read by eye from Fig. 10(a) of [1]. We treated this as the gate for everything that follows.
+*Pairing.* For the detector variations most of that noise can be removed, because their samples are re-processed copies of jets in the nominal test set. We matched each varied jet to its nominal twin by event number, label and exact jet pT and η, and compare the two directly. The cluster samples pair almost completely, the track samples only in part (Appendix B). Paired values compare our models with each other; the official unpaired values are kept for comparisons with ATLAS.
 
-The EFN did not reproduce. Our implementation gives the same outputs as the official Keras model to 5×10⁻⁷ for identical weights, and a two-epoch side-by-side run agreed. Yet every training we tried, with different numerical settings and up to 40 epochs, levels off at a validation loss of about 0.4245 and R50 ≈ 17.8, against 23.8 in the paper. The checkpoint we kept, from epoch 35, gives R50 = 17.6 on our 3.8M test jets. We did not find the cause. The EFN appears only as a reference point and plays no part in any test.
+*Joint bootstrap.* A difference between two models needs an error in which their shared sampling noise cancels. In each of 200 replicas every jet gets one random multiplicity, the same for every model, and paired variations reuse the multiplicities of their nominal twins, so a difference can be bootstrapped replica by replica. The spread over replicas is the *bootstrap error*, the statistical error of one evaluation.
 
-## 3. How the analysis was run
+One caveat on signal modelling: it rests on only 193,792 Pythia and 180,811 Herwig tt̄ jets, and above 1350 GeV the official procedure fills it in from lower pT rather than measuring it per bin.
 
-Stage 2 had three parts, all with the same code and the same PFN. Experiment A varies the training data: 0.3M, 1M, 3M and 9M jets. Experiment B removes input information at a fixed 3M jets: (1) no energy features, (2) only the 20 hardest constituents, (3) no constituent below 0.2% of the jet's constituent pT sum. Experiment C adds two more seeds of the 3M run, to measure training noise. Every run uses batch 256, Adam, strict 32-bit arithmetic, early stopping with patience 10 on the validation loss, and the same cap of 270M jets seen during training. The 0.2% cut was fixed from the constituent pT-fraction distribution before any Stage 2 training.
+### 3.3 Reproducing ATLAS
 
-H0 was tested with a pre-registered rule (rule 3). The A points define a trend, piecewise linear in log R50. Each B point is compared with the trend interpolated at its own R50, separately for total and for modelling uncertainty, on inclusive values. The error combines the joint bootstrap of (B − trend) with a seed term from the three 3M seeds, taken about the slope of the A segment so that seed noise in R50 also counts. Six tests are made (three B points, two quantities), so a B point rejects H0 only if it sits more than 2.64 combined errors off the trend, a Bonferroni threshold for about 5% family-wise. Between 2 and 2.64 is reported as tension.
+Before any new experiment we checked that we could reproduce the paper. Trained on 9M jets, our PFN reaches R50 = 91.4 ± 0.7, against 92.7 ± 1.8 in Table 4 of [1]. Its total uncertainty is 35.4 ± 1.0%, against 36.4% in ATLAS's benchmark file, and in 12 of 14 pT bins it agrees within two bootstrap errors with values read by eye from Fig. 10(a) of [1]. We required this agreement before starting any of the runs below.
 
-The follow-up was written after Stage 2, from what Stage 2 showed. Before the final rule 3 lock (D34), the validation losses of all nine Stage 2 runs had been printed during training, and these reveal the accuracy ordering, but no R50 or uncertainty had been computed. The follow-up was fixed in `docs/FOLLOWUP.md` and `src/followup.py` before any follow-up run was trained, and it includes a stopping rule: no runs are added based on follow-up results. Table 1 shows when each rule was fixed relative to the data. The times come from git commits and file timestamps on the training machine. They are not independently certified, and one person both ran the experiments and wrote the rules.
+The EFN did not reproduce. Our implementation gives the official Keras model's outputs to 5×10⁻⁷ for identical weights, yet every training we tried, up to 40 epochs, levels off at a validation loss of about 0.4245 and R50 ≈ 17.8, against 23.8 in the paper. We did not find the cause. The epoch-35 checkpoint, at R50 = 17.6, appears only as a reference point and plays no part in any test.
 
-**Table 1. When the rules were fixed.**
+### 3.4 Runs
 
-| Date and time (+06:00) | Commit | Fixed | State of the data at that moment |
+All runs use the same code and PFN, Adam, strict 32-bit arithmetic and early stopping on the validation loss. Training sizes are 0.3M, 1M, 3M and 9M jets; the reduced-input runs drop the energy features, keep the 20 hardest constituents, or drop constituents below 0.2% of the jet's constituent pT sum; every run uses batch 256, patience 10 and the same cap of 270M jets seen during training.
+
+**Table 1. Runs.** The first five rows were trained before any run was evaluated; the last three were added after the results of Section 4.1, under rules fixed before they were trained. The five 3M all-constituent trainings are numbered 1-5; training 1 is the 3M data-size run.
+
+| Section | Configuration | Training jets | Trainings |
 |---|---|---|---|
-| 2026-12-07 21:57 | b74c164 | Rules 1-3 in their first form (D30), NaN rule (D27) | No Stage 2 run started |
-| 2026-12-07 23:37 | 869c432 | Launch script with every flag (D31) | First Stage 2 run started at 23:59 |
-| 2026-12-08 10:31 | 547ab77 | Final rule 3: interpolation per replica, seed term, 2.64 threshold, 200 replicas (D32-D34) | All nine runs trained and scored; validation losses seen; no R50 or uncertainty computed. The first evaluation started at 11:09 |
-| 2026-12-08 18:11 | 33ea9cc | Follow-up protocol F1-F3 (D36); sensitivity checks of Stage 2 (D35) | Stage 2 results known; no follow-up run trained. The first started at 19:50 |
-| 2026-12-09 09:36 | 31a90be | Results recorded (D37) | All runs evaluated |
+| 4.1 | all constituents (data-size runs) | 0.3M, 1M, 3M, 9M | one each |
+| 4.1 | no energy features | 3M | one |
+| 4.1 | 20 hardest constituents | 3M | one |
+| 4.1 | constituents above 0.2% of the jet pT sum | 3M | one |
+| 4.1, 4.2 | all constituents | 3M | trainings 2 and 3 |
+| 4.2 | all constituents | 3M | trainings 4 and 5, and a repeat of training 2 on the laptop |
+| 4.3 | 20 hardest constituents | 3M | three new |
+| 4.3 | all constituents | 1M | three new |
 
-## 4. Findings
+The 0.2% cut was fixed from the constituent pT-fraction distribution before any training. Trainings 2 and 3 and the 9M run used T4 GPUs on Colab; all other runs used the laptop. The new 1M and hardest-20 trainings use different seeds, since equal seeds would give the two networks identical starting weights.
 
-### 4.1 More data improves tagging but not the uncertainty (pre-registered Stage 2)
+Each results section states whether its test followed a rule fixed in advance; results outside such a rule are marked (exploratory). Appendix A records when each rule was fixed.
 
-The A runs behave as expected for accuracy. R50 rises from 51.9 at 0.3M jets to 96.5 at 9M (Table 2). The 9M value is above the 91.4 of the reproduction run in Section 2. That run used the settings of ATLAS's training script, while every Stage 2 run uses the settings of Section 3, and the gap is about the size of the seed scatter measured at 3M (Section 4.2). We did not study it further. The uncertainties do not fall with it. The total is 32.9% at 0.3M, 31.5% at 1M, 36.1% at 3M and 36.6% at 9M; modelling uncertainty runs 27.8%, 25.4%, 28.7% and 29.3%. Across the range the better taggers are, if anything, the more uncertain ones, which resembles the trade-off of [1] within a single architecture. Figure 1 shows the A trend, the B points and ATLAS's published taggers. Each A point is a single seed-0 run, however, and Section 4.2 shows that a single run can sit several points away from its seed average.
+## 4. Results
 
-**Table 2. Stage 2 runs (pre-registered Stage 2, seed 0). Inclusive values, approximate ATLAS procedure, detector components paired.**
+### 4.1 More training data raised R50 but did not lower the uncertainty
+
+If a tagger's uncertainty depends only on its accuracy, a network that loses input information should land on the same line as networks that differ only in how much data they saw. So we compared networks with reduced inputs against a trend traced by training size.
+
+The decision rule for this test was fixed before any R50 or uncertainty of these runs was computed. The validation losses of all nine runs had been printed during training, so their accuracy ordering was visible, but nothing had been evaluated on the test set.
+
+The four data-size runs define a trend, piecewise linear in log R50. Each reduced-input run is compared with the trend at its own R50, for total and for modelling uncertainty, on inclusive values. Its distance from the trend has an error with two parts: the joint bootstrap of that distance, and a training-noise term from the three 3M all-constituent trainings then available, taken about the slope of the trend so that noise in R50 also counts. A point counts as off the trend only if it sits more than 2.64 combined errors away (Appendix C).
+
+More training data raised R50 from 51.9 to 96.5 without lowering the uncertainty. No reduced-input run moved off the data-size trend, but the test could not have resolved effects of several points.
+
+**Table 2. One training per set-up. Inclusive values, approximate ATLAS procedure, detector components paired.**
 
 | Run | Training jets | Inputs | R50 | Total (%) | Modelling (%) |
 |---|---|---|---|---|---|
-| A | 0.3M | all | 51.9 | 32.88 | 27.77 |
-| A | 1M | all | 70.6 | 31.51 | 25.39 |
-| A | 3M | all | 77.9 | 36.07 | 28.71 |
-| A | 9M | all | 96.5 | 36.56 | 29.31 |
-| B1 | 3M | no energy features | 58.5 | 30.99 | 24.18 |
-| B2 | 3M | hardest 20 constituents | 71.6 | 26.68 | 20.71 |
-| B3 | 3M | constituents with pT fraction > 0.002 | 76.1 | 33.90 | 29.36 |
+| Data size | 0.3M | all | 51.9 | 32.88 | 27.77 |
+| Data size | 1M | all | 70.6 | 31.51 | 25.39 |
+| Data size | 3M | all | 77.9 | 36.07 | 28.71 |
+| Data size | 9M | all | 96.5 | 36.56 | 29.31 |
+| Reduced input | 3M | no energy features | 58.5 | 30.99 | 24.18 |
+| Reduced input | 3M | hardest 20 constituents | 71.6 | 26.68 | 20.71 |
+| Reduced input | 3M | constituents with pT fraction > 0.002 | 76.1 | 33.90 | 29.36 |
 
-![Final figure](figures/final_figure.png)
+In Figure 2, compare the orange reduced-input points with the blue data-size line. The hardest-20 point sits well below it in modelling uncertainty, but the test also counts noise in R50, and because the line is steep between 1M and 3M, a small shift in R50 moves the expected uncertainty a long way.
 
-*Figure 1. R50 against total (left) and modelling uncertainty (right). Pre-registered Stage 2 (seed 0): the A trend and the three B points, bars one standard deviation of one run (bootstrap and three-seed spread). Locked follow-up: seed means of the 3M all-constituent (5 seeds), hardest-20 (4 seeds, including seed 0) and 1M all-constituent (4 seeds, including seed 0) groups, drawn 10 pt to the left of their R50 so they do not cover the seed-0 points. The hardest-20 and 1M groups differ in training-set size as well as input information. ATLAS points from Fig. 10(b) of [1], total only. Our detector components are paired; the ATLAS points are unpaired.*
+![Training size and inputs figure](figures/final_figure.png)
 
-The B points ask whether removing information moves a tagger off this trend. The pre-registered answer is no. The rule 3 pulls for no energy, hardest 20 and the pT-fraction cut are 0.61, 0.96 and 0.19 for the total, and 1.70, 1.23 and 0.36 for modelling uncertainty. All are below 2, so H0 is not rejected for either quantity. Three sensitivity checks added after the results (exploratory, not pre-registered: dropping bootstrap replicas in which a B point falls outside its A segment, clamping the interpolation weight, and using one common set of jets in the cluster-resolution sample) change no pull by more than 0.001 (the D35 sensitivity run of 2026-12-08).
+*Figure 2. R50 against total (left) and modelling uncertainty (right). Blue: data-size runs; orange: reduced-input runs; bars one standard deviation of one run (bootstrap and the spread of the three 3M all-constituent trainings). Outlined markers: means over trainings of the 3M all-constituent (5), hardest-20 (4) and 1M all-constituent (4) configurations, shifted slightly left so they do not cover the single runs; their values are unchanged. Crosses: ATLAS taggers from Fig. 10(b) of [1], total only and unpaired; our detector components are paired.*
 
-"Not rejected" is a weak statement here. The hardest-20 run sits 5.18 points below the trend in modelling uncertainty, which is a fifth of the value, but its combined error is 4.19. Almost all of that error is the seed term, 3.15, while the bootstrap part is 0.53. The seed term is large for two reasons. Three seeds give a rough and possibly inflated standard deviation, and the 1M-3M segment is steep (33.3 percentage points of modelling uncertainty per unit of ln R50), so the 5.7 seed spread of R50 at 3M turns into a large spread about the slope. With this design, an effect of the size the hardest-20 point suggests could not have been resolved.
+Figure 2 also shows the means over trainings from Sections 4.2 and 4.3. The hardest-20 and 1M means include their earlier run, and those two configurations differ in training-set size as well as input information.
 
-The pairwise comparisons of rule 2 add some detail, but each compares runs at different R50 and so does not test H0. Without energy features, for example, the cluster uncertainty is 4.28 ± 0.58 points lower than in the 3M run, which is consistent with the hypothesis that energy features make a tagger sensitive to the calorimeter energy scale. But that run also has a much lower R50 (58.5 against 77.9).
+The uncertainties do not fall as R50 rises. The total is 32.9% at 0.3M, 31.5% at 1M, 36.1% at 3M and 36.6% at 9M; modelling uncertainty runs 27.8%, 25.4%, 28.7% and 29.3%. If anything, the better taggers are the more uncertain ones, which resembles the trade-off of [1] within one architecture. But each point is one training, and Section 4.2 shows that one training can sit several points from the average. The 9M R50 of 96.5 exceeds the 91.4 of the reproduction run, which used ATLAS's training settings; the gap is about the size of the training noise at 3M.
 
-### 4.2 Training randomness is a large effect (locked follow-up F1 and F3)
+The reduced-input runs stay on the trend. Their distances from it, in combined errors, are 0.61, 0.96 and 0.19 for the total (no energy, hardest 20, pT-fraction cut) and 1.70, 1.23 and 0.36 for modelling uncertainty. All are below 2, so the accuracy-only hypothesis is not rejected for either quantity. Checks of the interpolation and jet sets (exploratory, Appendix C) leave these distances unchanged.
 
-The follow-up added two laptop seeds of the 3M run (s3, s4) to the three from Stage 2 (s0 on the laptop, s1 and s2 on Colab), giving five distinct seeds. A sixth run, s1lap, repeats seed 1 on the laptop and is used for one cross-check only.
+"Not rejected" is a weak statement here. The hardest-20 run sits 5.18 points below the trend in modelling uncertainty, a fifth of the trend value, but its combined error is 4.19, almost all of it training noise (3.15, against a bootstrap part of 0.53). Three trainings give a rough and possibly inflated standard deviation, and the 1M-3M segment is steep (33.3 points per unit ln R50), so the 5.7 spread of R50 at 3M becomes a large spread about the slope. An effect of the size this run suggests could not have been resolved.
 
-The spread over five seeds is far larger than the statistical error of a single evaluation (Table 3). For R50 the seed standard deviation is 5.32, eight times the bootstrap error of 0.65. For the total and modelling uncertainties it is about twice the bootstrap error, and for background hadronisation five and a half times. A few components behave the other way. The scale uncertainty has a seed spread of 0.38 against a bootstrap error of 1.33, so there statistics dominate.
+Among the pairwise comparisons, the run without energy features has a cluster uncertainty 4.28 ± 0.58 points lower than the 3M data-size run. This fits the idea that energy features make a tagger sensitive to the calorimeter energy scale, but that run also has a much lower R50 (58.5 against 77.9).
 
-**Table 3. Training noise at 3M jets (locked follow-up F1). Five seeds; "boot" is the mean bootstrap error of one run. Detector components paired.**
+### 4.2 Retraining changes the results more than their statistical error
 
-| Quantity | Mean | Seed s.d. | Boot | s.d./boot |
+The error of the test in Section 4.1 was set almost entirely by training noise, estimated from only three trainings. To measure that noise better we trained two more 3M all-constituent networks, trainings 4 and 5, and repeated training 2 on the laptop. These were added under rules fixed before they were trained.
+
+Training noise is the standard deviation over trainings 1-5, compared with the bootstrap error of one evaluation. Trainings 1, 4 and 5 ran on the laptop and 2 and 3 on Colab, so a platform offset is also checked, counted only beyond the t threshold for 3 degrees of freedom (3.18 errors). The laptop repeat of training 2 is used only for a direct comparison with training 2. How uncertainty varies with R50 across the five trainings is described without a verdict.
+
+Retraining with a new seed moved R50 by eight times the bootstrap error of one evaluation, and the total and modelling uncertainties by about twice theirs. An uncertainty quoted for one trained network with only a bootstrap error understates how much it would change on retraining.
+
+**Table 3. Training noise at 3M jets, trainings 1-5. "Boot" is the mean bootstrap error of one evaluation. Detector components paired.**
+
+| Quantity | Mean | Spread (s.d.) | Boot | Spread/boot |
 |---|---|---|---|---|
 | R50 | 86.50 | 5.32 | 0.65 | 8.24 |
 | Total (%) | 34.91 | 1.89 | 0.81 | 2.34 |
@@ -123,81 +146,78 @@ The spread over five seeds is far larger than the statistical error of a single 
 | Background hadronisation (%) | 6.13 | 4.26 | 0.77 | 5.52 |
 | Scale (%) | 15.85 | 0.38 | 1.33 | 0.29 |
 
-An uncertainty quoted for one trained network, with only a bootstrap error, understates how much it would change on retraining by a factor of about two for the total, and much more for some components. Comparing two taggers this way can find differences that are training noise.
+Background hadronisation scatters by five and a half times its bootstrap error; for scale, statistics dominate (0.38 against 1.33).
 
-Of the five seeds, three (s0, s3, s4) were trained on the laptop and two (s1, s2) on Colab, so we checked for a platform offset; s1lap is not part of this comparison. The laptop mean minus the Colab mean is −1.75 ± 5.52 in R50, −0.78 ± 1.94 points in the total and −0.42 ± 1.46 in modelling uncertainty. With 3 degrees of freedom the threshold is 3.18 errors, and no platform offset is detected in any quantity. The bounds are wide, though: |offset| < 19.32 for R50, < 6.95 for the total and < 5.07 for modelling uncertainty. This does not show that the platforms are equivalent: an offset inside these bounds would go undetected with five seeds.
+No platform offset was seen, but the bounds are wide: |offset| < 19.32 in R50, < 6.95 points in the total and < 5.07 in modelling uncertainty (Appendix C).
 
-The same-seed check is more direct. Laptop training is deterministic (checked bitwise over two epochs), so s1lap and s1 differ only in hardware and possibly library versions on Colab, which were not recorded. Their R50 differs by −4.83 ± 0.49, close to the five-seed spread of 5.32, while the total differs by only −0.16 ± 0.61. Our working hypothesis, not tested here, is that small floating-point differences grow during training until the run behaves like a new seed. One pair can show such reseed-like behaviour but cannot measure a systematic offset.
+Laptop training is deterministic (checked bitwise over two epochs), so the laptop repeat of training 2 differs from it only in hardware and possibly in Colab's unrecorded library versions. Their R50 differs by −4.83 ± 0.49, close to the spread over trainings, while the total differs by only −0.16 ± 0.61. Small floating-point differences may grow until the run behaves like a new seed, an untested working hypothesis; one pair cannot measure a systematic offset.
 
-For scale, ATLAS quotes R50 = 92.7 ± 1.8 for the PFN, as the combination of a bootstrap error and the standard error over ten trainings. If all of 1.8 came from training, one training would scatter by 1.8 × √10 = 5.7; removing a statistical part like our 0.70 leaves about 5.2. Our 5.32 is consistent in size with these. It is not a test of agreement: ATLAS trained on 9M jets and we on 3M, and both standard deviations are themselves uncertain by roughly 25% and 35%.
+For scale, ATLAS quotes R50 = 92.7 ± 1.8 for the PFN, combining a bootstrap error with the standard error over ten trainings. If all of 1.8 came from training, one training would scatter by 1.8 × √10 = 5.7; removing a statistical part like our 0.70 leaves about 5.2. Our 5.32 is consistent in size, but this is not a test of agreement: ATLAS trained on 9M jets and we on 3M, and both standard deviations are uncertain by roughly 25% and 35%.
 
-F3 is descriptive. Across the five seeds, the slope of total uncertainty against ln R50 is −20.5 ± 12.6 and that of modelling uncertainty −14.6 ± 9.7 (Fig. 2). The A trend has slopes of +45.7 and +33.3 between 1M and 3M, and +2.3 and +2.8 between 3M and 9M. Within one configuration, the seeds that reached a higher R50 did not have higher uncertainties; if anything the opposite, at about 1.5 to 1.6 standard errors. So training noise moves a run in a different direction from the one the data trend suggests. This also bears on the A trend itself: the 3M seed-0 run has the lowest R50 of the five 3M seeds (77.9; the others lie between 86.1 and 92.3), so a trend built from single seeds can be distorted. Averaging over seeds (exploratory, not pre-registered), the 1M runs give R50 = 72.2 with 30.8% total uncertainty, and the 3M runs give 86.5 with 34.9%. The direction of the A trend survives, but its steepness between 1M and 3M is not well determined.
+In Figure 3, compare the direction in which the numbered trainings spread with the slope of the blue data-size line.
 
-![Seed figure](figures/seed_figure.png)
+![Training noise figure](figures/seed_figure.png)
 
-*Figure 2. Locked follow-up F3, descriptive. The five 3M seeds and the same-seed laptop repeat s1lap (hollow diamond, not used in F3), with the pre-registered seed-0 A trend for reference. Bars: one bootstrap standard deviation of one run.*
+*Figure 3. R50 against total (left) and modelling uncertainty (right) for trainings 1-5 at 3M jets (numbered) and the laptop repeat of training 2 (hollow diamond, not used for the slopes), with the data-size trend of Section 4.1. Bars: one bootstrap standard deviation.*
 
-### 4.3 At matched R50, configurations can differ in modelling uncertainty (locked follow-up F2)
+Across trainings 1-5, the slope of total uncertainty against ln R50 is −20.5 ± 12.6 and that of modelling uncertainty −14.6 ± 9.7, against +45.7 and +33.3 for the data-size trend between 1M and 3M (+2.3 and +2.8 between 3M and 9M). Trainings that reached a higher R50 did not have higher uncertainties; if anything the opposite, at about 1.5 to 1.6 standard errors, so training noise moves a run in a different direction from the data trend.
 
-The follow-up hypothesis came from Stage 2 seed 0. The hardest-20 PFN trained on 3M jets reached R50 = 71.6, and the all-constituent PFN trained on 1M jets reached 70.6, close in R50. Yet their modelling uncertainties were 20.7% and 25.4%. Since this was noticed after the fact, it was turned into a separate test with new runs. F2 compares mean modelling uncertainty over seeds 1, 2 and 3 of the hardest-20 configuration with seeds 11, 12 and 13 of the 1M configuration. Seed 0 is left out of the deciding test because it suggested the hypothesis. The 1M group uses other seed numbers because the two configurations have the same architecture and input size, so equal seeds would give identical starting weights.
+Training 1, the 3M data-size run, has the lowest R50 of the five (77.9; the others lie between 86.1 and 92.3), so a trend built from single trainings can be distorted. Averaging over trainings (exploratory), the 1M runs give R50 = 72.2 with 30.8% total uncertainty and the 3M runs 86.5 with 34.9%. The direction of the trend survives, but its steepness between 1M and 3M is not well determined.
 
-The two configurations differ in two ways at once: the input information (20 constituents against up to 80) and the training-set size (3M against 1M jets). F2 compares these combined configurations. It cannot say which difference matters.
+### 4.3 Similar performance, different modelling uncertainty
 
-The locked rule had three parts. The groups must be matched in R50: their difference must not exceed twice its error, or the outcome is "inconclusive". The modelling difference must be negative beyond a one-sided Welch t threshold, with an error that combines the joint bootstrap of the difference of means with each group's seed variance. And it must stay beyond the threshold after an R50 adjustment, which subtracts the slope of the 1M-3M A segment (fixed in advance at 33.29) times the difference in mean ln R50.
+In Section 4.1 the hardest-20 run on 3M jets reached R50 = 71.6, close to the 70.6 of the all-constituent run on 1M jets, yet its modelling uncertainty was 20.7% against 25.4%. If uncertainty depended only on R50, two configurations at the same R50 should not differ like this.
 
-**Table 4. F2 (locked follow-up). Hardest 20 on 3M jets, seeds 1-3, minus all constituents on 1M jets, seeds 11-13. Detector components paired.**
+This comparison was suggested by two of the runs in 4.1, so it was tested on six new trainings, with a rule fixed before they were trained; the two runs that suggested it are not in the test. The rule also fixed that no runs would be added based on its results.
+
+The rule has three parts. First, the groups must be matched in R50: the difference of their means must not exceed twice its error, or the outcome is "inconclusive". Second, the hardest-20 group's mean modelling uncertainty must be lower beyond a one-sided Welch t threshold, with an error combining the joint bootstrap of the difference with each group's spread over trainings. Third, it must stay beyond the threshold after an R50 adjustment, which subtracts the slope of the 1M-3M data-size segment, fixed in advance at 33.29 points per unit ln R50, times the difference in mean ln R50. Total uncertainty is reported, not tested.
+
+At matched R50, the hardest-20 network trained on 3M jets had 4.18 ± 1.14 points lower modelling uncertainty than the all-constituent network trained on 1M jets, passing its rule fixed in advance.
+
+**Table 4. Hardest 20 constituents on 3M jets minus all constituents on 1M jets, three new trainings each. Detector components paired.**
 
 | Quantity | Hardest 20, 3M | All, 1M | Difference | Error | Threshold | Status |
 |---|---|---|---|---|---|---|
-| R50 | 69.86 | 72.73 | −2.87 | 2.32 | 2 × error | matched under the predefined criterion |
+| R50 | 69.86 | 72.73 | −2.87 | 2.32 | 2 × error | matched |
 | Modelling (%) | 20.68 | 24.86 | −4.18 | 1.14 | 2.31 (ν = 4.83) | beyond |
 | Modelling, R50-adjusted (%) | | | −2.82 | | 2.31 | beyond |
 | Total (%) | 26.22 | 30.57 | −4.35 | 0.83 | 1.62 | reported only |
 
-Both conditions hold, so F2 is confirmed under the locked rule (Table 4, Fig. 3). The groups are matched under the predefined R50 criterion, with the hardest-20 group 2.87 ± 2.32 lower in R50. At that matching, its modelling uncertainty is 4.18 ± 1.14 points lower, about a sixth of the 1M group's value. The total is 4.35 ± 0.83 points lower, but the total was reported, not tested. Including the seed-0 runs, which is also reported only, gives a modelling difference of −4.31 ± 0.85 (adjusted −3.41) and a total difference of −4.47 ± 0.71.
+In Figure 4, look at the vertical gap between the two large markers, which sit at nearly the same R50.
 
-![F2 figure](figures/f2_figure.png)
+![Matched-accuracy figure](figures/f2_figure.png)
 
-*Figure 3. Locked follow-up F2. Every run of the two groups, with the means of the deciding seeds and the pre-registered 1M-3M A segment. Hollow markers are seed 0, which suggested the hypothesis and is not in the test. Small markers: one run, bars one bootstrap standard deviation. Large markers: mean of the deciding seeds, bars √(bootstrap of the mean² + seed variance/3). The groups differ in input information and in training-set size.*
+*Figure 4. Modelling (left) and total uncertainty (right) against R50 for every training of the two configurations, with the means of the trainings used in the test and the 1M-3M data-size segment. Hollow: the earlier training of each configuration, not in the test. Small markers: bars one bootstrap standard deviation. Large markers: bars √(bootstrap of the mean² + training variance/3).*
 
-The adjusted condition has the smallest margin. It would fail for an adjustment slope above about 45.8 (exploratory, not pre-registered). The fixed slope of 33.29 comes from two single runs, and the protocol already estimated its error at about 45, so the margin of about 12 sits well inside that error. The slope can be estimated less noisily from seed means (exploratory, not pre-registered). Using the five-seed 3M mean against the 1M seed-0 run gives a slope of 12.62 and an adjusted difference of −3.67. Using it against the four-seed 1M mean gives 16.43 and −3.51, but that estimate reuses the deciding 1M seeds. Both estimates are lower than the locked slope, so they make the adjusted condition easier to pass. The locked verdict was reached with 33.29 and does not change.
+The hardest-20 group is 2.87 ± 2.32 lower in R50, which counts as matched. Its modelling uncertainty is lower by about a sixth, beyond the threshold of 2.31 (ν = 4.83 degrees of freedom), as is the adjusted difference of −2.82. The adjusted condition has the smallest margin; Appendix C shows how it depends on the slope, and the verdict does not change. The total, 4.35 ± 0.83 points lower, was reported, not tested. Adding the two earlier runs, also reported only, gives a modelling difference of −4.31 ± 0.85 (adjusted −3.41) and a total difference of −4.47 ± 0.71.
 
-The component breakdown (exploratory, not pre-registered; same groups and error formula) puts most of it in signal modelling, −4.87 ± 0.94 points, and in the background parton shower, −3.93 ± 1.02. Background hadronisation moves the other way, +3.59 ± 1.64, so the background modelling total barely changes (−0.03 ± 1.17). The detector components show no clear difference (cluster −1.10 ± 1.56, track +0.08 ± 0.41), and neither does scale (−1.22 ± 0.96). By pT (exploratory, not pre-registered, bootstrap errors only, no seed term), the modelling difference is negative in all 14 bins, from −2.15 to −8.02 points. From 1350 GeV up, the signal modelling part of those bins is filled in from lower pT, so they are not independent measurements.
+Most of the difference sits in signal modelling, −4.87 ± 0.94 points, and the background parton shower, −3.93 ± 1.02 (exploratory; same groups and error formula). Background hadronisation moves the other way, +3.59 ± 1.64, so background modelling as a whole barely changes (−0.03 ± 1.17). Cluster (−1.10 ± 1.56), track (+0.08 ± 0.41) and scale (−1.22 ± 0.96) show no clear difference. By pT (bootstrap errors only), the modelling difference is negative in all 14 bins, from −2.15 to −8.02 points, though from 1350 GeV up the signal modelling part is filled in from lower pT, so those bins are not independent.
 
-A natural hypothesis is that soft constituents carry information that the Pythia and Herwig showers describe differently, so a network that never sees them depends less on the choice of generator. Our data do not show this. The training size changes too, and the soft-constituent cut of Stage 2 (pT fraction > 0.002) did not lower modelling uncertainty in its single run (+1.45 points from the trend). Background hadronisation moving the other way is also unexplained. We list the soft-constituent idea as a hypothesis for future work.
+For this pair, R50 alone did not set the modelling uncertainty. The configurations differ in both input information and training-set size, so the comparison cannot say which difference matters.
+
+A possible explanation is that soft constituents carry information that Pythia and Herwig describe differently. Our data cannot test it: the training size changes too, the soft-constituent cut of Section 4.1 did not lower modelling uncertainty in its single run (+1.45 points from the trend), and the opposite move of background hadronisation is unexplained. We list it as a hypothesis for future work.
 
 ## 5. Discussion
 
-For anyone comparing taggers on this dataset, the main lesson concerns noise. One trained network gives one draw from a distribution whose width, for R50 and for some uncertainty components, is several times the bootstrap error. Uncertainties compared without seed repeats, noise floors and paired evaluation can show differences that come from training noise or sampling noise rather than from the taggers. Three retrainings, as in [3], are a sensible minimum, but with three runs the seed spread itself is uncertain by a large factor. In our pre-registered test the seed term set almost the whole error.
+Anyone comparing taggers on this dataset has to deal with training noise. One trained network is one draw from a distribution several times wider than its bootstrap error, so comparisons without repeat trainings, noise floors and pairing can show differences that are only noise. [3] used three retrainings; our results suggest three is a minimum, and even then the spread itself stays uncertain by a large factor; in the test of Section 4.1 the training-noise term set almost the whole error.
 
-On the original question the results are mixed, and they should be read with their labels. The pre-registered Stage 2 test did not reject H0, but it had little power. The locked follow-up then found that two configurations matched under the predefined R50 criterion differ in modelling uncertainty by about four points. For this one pair, R50 alone did not set the modelling uncertainty. That is a statement about one pair of combined configurations of one architecture, tested with hypotheses formed after Stage 2. It is not a general rejection of H0.
+On the original question the results are mixed. The test of Section 4.1 did not reject the accuracy-only hypothesis, but it had little power. The matched-accuracy test of Section 4.3 found two configurations, matched in R50 under a rule fixed in advance, that differ in modelling uncertainty by about four points: for this pair, R50 alone did not set it. That concerns one pair of combined configurations of one architecture, tested with a hypothesis formed after the results of Section 4.1, and is not a general rejection of the accuracy-only hypothesis.
 
-What the study does not establish:
+## 6. Limitations and future work
 
-- why the F2 groups differ: input information and training-set size changed together;
+This study does not establish:
+
+- why the matched groups differ: input information and training-set size changed together;
 - whether the effect exists for other architectures: only the PFN was trained;
-- anything at physics-analysis level: the procedure is ATLAS's approximate one, and the signal modelling component rests on about 190,000 jets per generator;
-- precise training-noise estimates: five seeds at 3M and three per F2 group leave the seed spreads uncertain by tens of percent;
+- anything at physics-analysis level: the procedure is ATLAS's approximate one, and signal modelling rests on about 190,000 jets per generator;
+- precise training-noise estimates: five trainings at 3M and three per matched group leave the spreads uncertain by tens of percent;
 - the absence of a platform effect: the bounds are wide, and one same-seed pair only shows reseed-like behaviour.
 
-Hypotheses for future work, untested here: training the hardest-20 PFN at other training sizes (1M, 9M), so that input information and training size can each be varied alone and compared at matched R50; varying the number of kept constituents (20, 30, 40) at fixed training size; repeating F2 with a second architecture; and using larger tt̄ samples for signal modelling, if they become available, to check how much of the signal modelling difference survives with less sampling noise.
+Future work, untested here: training the hardest-20 PFN at other training sizes (1M, 9M), so that input information and training size can each be varied alone at matched R50; varying the number of kept constituents (20, 30, 40) at fixed training size; repeating the matched-accuracy test with a second architecture; and checking with larger tt̄ samples, if they become available, how much of the signal modelling difference survives.
 
-## 6. Reproducibility
+## 7. Reproducibility
 
-The code is plain Python 3.11 with PyTorch 2.15.0, NumPy 2.4.6, SciPy 1.17.1, h5py 3.16.0, matplotlib 3.11.2 and scikit-learn (tests only). These are the laptop versions; the Colab versions were not recorded. Data live outside the repository in a folder named by `DATA_DIR`. The main pieces are:
-
-- `src/download.py`: downloads files of record 80030;
-- `src/data.py`, `src/models.py`, `src/train.py`: preprocessing, PFN and EFN, training;
-- `scripts/stage2.sh`: every Stage 2 and follow-up run, with all flags written out;
-- `src/predict.py`: scores the test set and every variation sample;
-- `src/uncertainty.py`, `src/unc_check.py`, `src/paired.py`: the ATLAS procedure, noise floors, paired components and the joint bootstrap;
-- `src/compare.py`, `src/h0_test.py`: rules 2 and 3;
-- `src/followup.py`, `src/explore.py`, `src/figures.py`: F1-F3, exploratory numbers and figures;
-- `tests/`: equivalence with the official `calc.py` and checks of the follow-up statistics;
-- `docs/SPEC.md`, `docs/DECISIONS.md`, `docs/FOLLOWUP.md`: the plan, every decision with its date, and the locked follow-up;
-- `results/`: the text logs every number here comes from.
-
-A full run, from the repository root:
+The code is plain Python 3.11 with PyTorch 2.15.0, NumPy 2.4.6, SciPy 1.17.1, h5py 3.16.0, matplotlib 3.11.2 and scikit-learn (ROC curves and tests); these are the laptop versions, and the Colab versions were not recorded. Data live outside the repository in a folder named by `DATA_DIR`. The README's reproduction section lists the steps. Training is in `src/train.py`, with every run's flags in `scripts/stage2.sh`; the uncertainty procedure, noise floors and pairing in `src/uncertainty.py`, `src/unc_check.py` and `src/paired.py`; the test of Section 4.1 in `src/h0_test.py` and those of Sections 4.2 and 4.3 in `src/followup.py`; tests against the official `calc.py` in `tests/`; and the text logs behind every number in `results/`.
 
 ```bash
 export DATA_DIR=/path/to/atlas_data
@@ -206,13 +226,43 @@ bash scripts/stage2.sh pfn_s2_30f_s0          # one run; tags are listed in the 
 python src/predict.py pfn_s2_30f_s0           # scores test_nominal and every variation set
 python src/unc_check.py pfn_s2_30f_s0 200     # components, noise floors, bootstrap
 python src/paired.py pfn_s2_30f_s0 200        # paired detector components
-python src/h0_test.py                         # rule 3, once all nine Stage 2 runs are evaluated
-python src/followup.py                        # F1-F3
+python src/h0_test.py                         # trend test of Section 4.1, once its nine runs are evaluated
+python src/followup.py                        # Sections 4.2 and 4.3
 python src/explore.py > results/explore.log
 python src/figures.py
 ```
 
-All training ran on a laptop GPU (NVIDIA RTX 5070, under WSL2) and on T4 GPUs through Colab Pro (the 9M run and 3M seeds 1 and 2); no other cloud compute was used. A 3M all-constituent run took 35-50 minutes on the laptop and 1.2-1.6 hours of training on Colab, the 9M run 2.4 hours on Colab. Evaluating one run with 200 bootstrap replicas takes about half an hour on the laptop. Every Colab model was scored on the laptop.
+Training ran on a laptop GPU (NVIDIA RTX 5070, under WSL2) and on T4 GPUs through Colab Pro, and every model was scored on the laptop. A 3M all-constituent run took 35-50 minutes on the laptop and 1.2-1.6 hours on Colab, the 9M run 2.4 hours on Colab, and evaluating one run with 200 bootstrap replicas about half an hour.
+
+## Appendix A. When the rules were fixed
+
+The times come from git commits and file timestamps on the training machine. They are not independently certified, and one person both ran the experiments and wrote the rules. The D numbers refer to the decision record.
+
+**Table A1. When the rules were fixed.**
+
+| Date and time (+06:00) | Commit | Fixed | State of the data at that moment |
+|---|---|---|---|
+| 2026-12-07 21:57 | b74c164 | Decision rules for the runs of Section 4.1, in their first form (D30), NaN rule (D27) | None of the runs of Section 4.1 started |
+| 2026-12-07 23:37 | 869c432 | Launch script with every flag (D31) | First of the runs of Section 4.1 started at 23:59 |
+| 2026-12-08 10:31 | 547ab77 | Final trend-test rule: interpolation per replica, training-noise term, 2.64 threshold, 200 replicas (D32-D34) | All nine runs trained and scored; validation losses seen; no R50 or uncertainty computed. The first evaluation started at 11:09 |
+| 2026-12-08 18:11 | 33ea9cc | Protocol for the runs added afterwards (D36); sensitivity checks of the runs of Section 4.1 (D35) | Results of the runs of Section 4.1 known; none of the runs added afterwards trained. The first started at 19:50 |
+| 2026-12-09 09:36 | 31a90be | Results recorded (D37) | All runs evaluated |
+
+## Appendix B. Preprocessing and pairing details
+
+The dataset stores the constituents under branch names that begin with `fjet_clus_`. In our code (`src/data.py`) η and φ are first shifted so that the leading constituent, the first one stored, sits at the origin, with φ wrapped into the range −π to π. The jet is then rotated so that the second constituent lies on the negative φ axis, and reflected in η if the third constituent has negative η. R = √(η² + φ²) in this frame is the angular distance from the leading constituent. The paper calls R the distance from the jet axis but defines it in the same preprocessed frame, with the highest-pT constituent at the origin [1]. As in the official code, the pT and energy fractions are relative to the sums over the constituents kept, which for the hardest-20 and pT-fraction runs include only the constituents those runs keep.
+
+In the cluster samples every jet has a twin, except in the energy-resolution sample, where 99.80% of the background jets and all signal jets do. The track efficiency and fake-rate samples have twins for 55.9-67.3% of the background jets and for no signal jet, so there the background is paired and each side keeps its own signal to set the threshold; we call this semi-paired. The track bias sample has twins for 65.2% of the background jets and all signal jets. It is paired on the matched jets only: background jets without a twin are left out of both the variation and the reference.
+
+## Appendix C. Statistical details
+
+*Slope of the R50 adjustment (Section 4.3).* The adjusted condition would fail for a slope above about 45.8 (exploratory). The fixed slope of 33.29 comes from two single runs, and the protocol put its error at about 45, so the margin of about 12 is well inside that error. Slopes from means over trainings are lower (exploratory): 12.62 from the five-training 3M mean against the 1M data-size run, giving an adjusted difference of −3.67, and 16.43 against the four-training 1M mean, giving −3.51, though that one reuses the tested 1M trainings. Lower slopes make the condition easier to pass, and the verdict, reached with 33.29, does not change.
+
+*Threshold of the trend test (Section 4.1).* The threshold of 2.64 corrects for making six tests (three runs, two quantities; Bonferroni, about 5% family-wise). A distance between 2 and 2.64 is reported as tension. Pairwise comparisons of runs, at twice the combined error, add detail but sit at different R50 and do not test the hypothesis.
+
+*Interpolation and jet sets (Section 4.1).* Three sensitivity checks of the interpolation and jet sets, added after the rule was fixed (exploratory), change no distance from the trend by more than 0.001.
+
+*Platform offset (Section 4.2).* The laptop mean minus the Colab mean is −1.75 ± 5.52 in R50, −0.78 ± 1.94 points in the total and −0.42 ± 1.46 in modelling uncertainty, all inside the 3.18-error threshold. The bounds are |offset| < 19.32, < 6.95 and < 5.07, and an offset inside them would go unseen with five trainings.
 
 ## Acknowledgements
 

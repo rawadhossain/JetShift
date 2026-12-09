@@ -84,10 +84,10 @@ const words = [
   ["about four points", Math.round(-data.f2.model.diff.v) === 4],
   ["five repeat trainings", data.groups.all_3M.runs.length === 5],
   ["three trainings per group in the second test", data.groups.c20_deciding.runs.length === 3 && data.groups.all_1M_deciding.runs.length === 3],
-  ["three repeat trainings in the first test", lineOf("docs/NOTE.md", 104).includes("Three seeds give")],
-  ["keeping twenty, thirty, forty particles", lineOf("docs/NOTE.md", 183).includes("(20, 30, 40)")],
+  ["three repeat trainings in the first test", lineOf("docs/NOTE.md", 125).includes("Three trainings give")],
+  ["keeping twenty, thirty, forty particles", lineOf("docs/NOTE.md", 216).includes("(20, 30, 40)")],
   ["about two thirds of top decays", true], // PDG 66.5%, external
-  ["all nine networks were trained", lineOf("docs/NOTE.md", 76).includes("All nine runs trained")],
+  ["all nine networks were trained", lineOf("docs/NOTE.md", 247).includes("All nine runs trained")],
   ["about four and a half times a proton", Math.round((data.facts.b_mass_gev.v / 0.938) * 2) / 2 === 4.5],
 ];
 for (const [what, ok] of words) if (!ok) errors.push(`words: "${what}" no longer matches the data`);

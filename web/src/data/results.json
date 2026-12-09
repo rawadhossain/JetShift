@@ -3168,13 +3168,13 @@
    "v": 45.8,
    "d": "45.8",
    "s": "45.8",
-   "src": "docs/NOTE.md:163"
+   "src": "docs/NOTE.md:259"
   },
   "slope_err": {
    "v": 45,
    "d": "45",
    "s": "about 45",
-   "src": "docs/NOTE.md:163"
+   "src": "docs/NOTE.md:259"
   }
  },
  "atlas": [
@@ -3413,7 +3413,7 @@
    "v": 1.8,
    "d": "1.8",
    "s": "92.7 ± 1.8",
-   "src": "docs/NOTE.md:58"
+   "src": "docs/NOTE.md:64"
   },
   "atlas_total": {
    "v": 36.4,
@@ -3466,19 +3466,19 @@
     "v": 0,
     "d": "7 Dec 2026",
     "s": "2026-12-07",
-    "src": "docs/NOTE.md:74"
+    "src": "docs/NOTE.md:245"
    },
    "time": {
     "v": 0,
     "d": "21:57",
     "s": "21:57",
-    "src": "docs/NOTE.md:74"
+    "src": "docs/NOTE.md:245"
    },
    "commit": {
     "v": 0,
     "d": "b74c164",
     "s": "b74c164",
-    "src": "docs/NOTE.md:74"
+    "src": "docs/NOTE.md:245"
    }
   },
   {
@@ -3486,25 +3486,25 @@
     "v": 0,
     "d": "7 Dec 2026",
     "s": "2026-12-07",
-    "src": "docs/NOTE.md:75"
+    "src": "docs/NOTE.md:246"
    },
    "time": {
     "v": 0,
     "d": "23:37",
     "s": "23:37",
-    "src": "docs/NOTE.md:75"
+    "src": "docs/NOTE.md:246"
    },
    "commit": {
     "v": 0,
     "d": "869c432",
     "s": "869c432",
-    "src": "docs/NOTE.md:75"
+    "src": "docs/NOTE.md:246"
    },
    "started": {
     "v": 0,
     "d": "23:59",
     "s": "23:59",
-    "src": "docs/NOTE.md:75"
+    "src": "docs/NOTE.md:246"
    }
   },
   {
@@ -3512,19 +3512,19 @@
     "v": 0,
     "d": "8 Dec 2026",
     "s": "2026-12-08",
-    "src": "docs/NOTE.md:76"
+    "src": "docs/NOTE.md:247"
    },
    "time": {
     "v": 0,
     "d": "10:31",
     "s": "10:31",
-    "src": "docs/NOTE.md:76"
+    "src": "docs/NOTE.md:247"
    },
    "commit": {
     "v": 0,
     "d": "547ab77",
     "s": "547ab77",
-    "src": "docs/NOTE.md:76"
+    "src": "docs/NOTE.md:247"
    }
   },
   {
@@ -3532,25 +3532,25 @@
     "v": 0,
     "d": "8 Dec 2026",
     "s": "2026-12-08",
-    "src": "docs/NOTE.md:77"
+    "src": "docs/NOTE.md:248"
    },
    "time": {
     "v": 0,
     "d": "18:11",
     "s": "18:11",
-    "src": "docs/NOTE.md:77"
+    "src": "docs/NOTE.md:248"
    },
    "commit": {
     "v": 0,
     "d": "33ea9cc",
     "s": "33ea9cc",
-    "src": "docs/NOTE.md:77"
+    "src": "docs/NOTE.md:248"
    },
    "started": {
     "v": 0,
     "d": "19:50",
     "s": "19:50",
-    "src": "docs/NOTE.md:77"
+    "src": "docs/NOTE.md:248"
    }
   },
   {
@@ -3558,19 +3558,19 @@
     "v": 0,
     "d": "9 Dec 2026",
     "s": "2026-12-09",
-    "src": "docs/NOTE.md:78"
+    "src": "docs/NOTE.md:249"
    },
    "time": {
     "v": 0,
     "d": "09:36",
     "s": "09:36",
-    "src": "docs/NOTE.md:78"
+    "src": "docs/NOTE.md:249"
    },
    "commit": {
     "v": 0,
     "d": "31a90be",
     "s": "31a90be",
-    "src": "docs/NOTE.md:78"
+    "src": "docs/NOTE.md:249"
    }
   }
  ],
@@ -3580,50 +3580,50 @@
     "v": 0.3,
     "d": "0.3",
     "s": "0.3M",
-    "src": "docs/NOTE.md:64"
+    "src": "docs/NOTE.md:70"
    },
    {
     "v": 1.0,
     "d": "1",
     "s": "1M",
-    "src": "docs/NOTE.md:64"
+    "src": "docs/NOTE.md:70"
    },
    {
     "v": 3.0,
     "d": "3",
     "s": "3M",
-    "src": "docs/NOTE.md:64"
+    "src": "docs/NOTE.md:70"
    },
    {
     "v": 9.0,
     "d": "9",
     "s": "9M",
-    "src": "docs/NOTE.md:64"
+    "src": "docs/NOTE.md:70"
    }
   ],
   "hardest": {
    "v": 20,
    "d": "20",
    "s": "20 hardest",
-   "src": "docs/NOTE.md:64"
+   "src": "docs/NOTE.md:70"
   },
   "cut_pct": {
    "v": 0.2,
    "d": "0.2",
    "s": "0.2%",
-   "src": "docs/NOTE.md:64"
+   "src": "docs/NOTE.md:70"
   },
   "max_constituents": {
    "v": 80,
    "d": "80",
    "s": "at most 80",
-   "src": "docs/NOTE.md:31"
+   "src": "docs/NOTE.md:25"
   },
   "params": {
    "v": 754501.0,
    "d": "754,501",
    "s": "754,501",
-   "src": "docs/NOTE.md:33"
+   "src": "docs/NOTE.md:29"
   },
   "params_about": {
    "v": 750000.0,
@@ -3637,37 +3637,37 @@
    "v": 10,
    "d": "10",
    "s": "patience 10",
-   "src": "docs/NOTE.md:64"
+   "src": "docs/NOTE.md:70"
   },
   "batch": {
    "v": 256,
    "d": "256",
    "s": "batch 256",
-   "src": "docs/NOTE.md:64"
+   "src": "docs/NOTE.md:70"
   },
   "cap": {
    "v": 270,
    "d": "270",
    "s": "270M",
-   "src": "docs/NOTE.md:64"
+   "src": "docs/NOTE.md:70"
   },
   "test_jets": {
    "v": 3.8,
    "d": "3.8",
    "s": "3.8 million",
-   "src": "docs/NOTE.md:31"
+   "src": "docs/NOTE.md:27"
   },
   "replicas": {
    "v": 200,
    "d": "200",
    "s": "200 replicas",
-   "src": "docs/NOTE.md:52"
+   "src": "docs/NOTE.md:58"
   },
   "atlas_year": {
    "v": 2024,
    "d": "2024",
    "s": "In 2024",
-   "src": "docs/NOTE.md:19"
+   "src": "docs/NOTE.md:13"
   },
   "pt_lo": {
    "v": 350,
@@ -3686,13 +3686,13 @@
     "v": 193792.0,
     "d": "193,792",
     "s": "193,792",
-    "src": "docs/NOTE.md:54"
+    "src": "docs/NOTE.md:60"
    },
    {
     "v": 180811.0,
     "d": "180,811",
     "s": "180,811",
-    "src": "docs/NOTE.md:54"
+    "src": "docs/NOTE.md:60"
    }
   ],
   "signal_about": {

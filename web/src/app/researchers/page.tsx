@@ -73,21 +73,20 @@ const REFS: [string, string][] = [
   ],
 ];
 
-// Copied verbatim from section 6 of docs/NOTE.md.
 const REPRODUCE = `export DATA_DIR=/path/to/atlas_data
 python src/download.py train_nominal 100      # likewise test_nominal, the variation sets and both ttbar sets
 bash scripts/stage2.sh pfn_s2_30f_s0          # one run; tags are listed in the script
 python src/predict.py pfn_s2_30f_s0           # scores test_nominal and every variation set
 python src/unc_check.py pfn_s2_30f_s0 200     # components, noise floors, bootstrap
 python src/paired.py pfn_s2_30f_s0 200        # paired detector components
-python src/h0_test.py                         # rule 3, once all nine Stage 2 runs are evaluated
-python src/followup.py                        # F1-F3
+python src/h0_test.py                         # trend test of Section 4.1, once its nine runs are evaluated
+python src/followup.py                        # Sections 4.2 and 4.3
 python src/explore.py > results/explore.log
 python src/figures.py`;
 
 const ENV = `Python 3.11, PyTorch 2.15.0, NumPy 2.4.6, SciPy 1.17.1, h5py 3.16.0, matplotlib 3.11.2
 Computer: Lenovo Legion 7i (NVIDIA RTX 5070)
-Google Colab: T4 GPUs for the 9M run and 3M seeds 1 and 2`;
+Google Colab: T4 GPUs for the 9M run and 3M trainings 2 and 3`;
 
 const TOC: [string, string][] = [
   ["setup", "Experimental setup"],
