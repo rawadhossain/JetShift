@@ -12,3 +12,5 @@ tests/__pycache__
 
 # built for Colab from the sources
 atlas_src.zip
+# the text logs under results/ are the record the conclusions rest on
+!results/*.log

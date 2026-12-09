@@ -1,0 +1,125 @@
+pfn_s2_10f_s12, 200 replicas, in %. Rule 1, signed shift s: unpaired sets |s| - floor > 2 err, scale |s| > 2 err
+signed inclusive shift per unpaired variation: s +- err [floor]
+  ttbar_herwig  -22.82 +-  0.50 [ 0.70]  resolved
+  dipole        +10.45 +-  0.92 [ 1.15]  resolved
+  cluster        -4.74 +-  0.79 [ 0.98]  resolved
+  sig_ISRx2      -0.02 +-  0.05 [ 0.00]  not resolved
+  sig_ISRxp5     +0.00 +-  0.06 [ 0.00]  not resolved
+  sig_FSRx2      +9.66 +-  0.41 [ 0.00]  resolved
+  sig_FSRxp5    -12.62 +-  1.46 [ 0.00]  resolved
+  bkg_ISRx2      -1.78 +-  0.60 [ 0.00]  resolved
+  bkg_ISRxp5     +0.82 +-  0.17 [ 0.00]  resolved
+  bkg_FSRx2      -0.99 +-  0.25 [ 0.00]  resolved
+  bkg_FSRxp5     +3.72 +-  1.14 [ 0.00]  resolved
+components, inclusive: value +- boot, floor
+  R50 74.71 +- 0.47
+  es           6.23 +-  1.07   floor  1.50 (0.79)  see paired.py
+  cer          1.66 +-  0.85   floor  1.06 (0.83)  see paired.py
+  cpos         0.22 +-  0.67   floor  1.11 (0.85)  see paired.py
+  eff          1.24 +-  0.79   floor  1.53 (0.82)  see paired.py
+  fake         4.36 +-  0.94   floor  1.50 (0.87)  see paired.py
+  bias         1.27 +-  0.83   floor  1.11 (0.81)  see paired.py
+  cluster      6.45 +-  1.10   floor  2.42 (0.87)  see paired.py
+  track        4.71 +-  1.07   floor  2.65 (0.93)  see paired.py
+  sig_model   22.82 +-  0.50   floor  0.70 (0.48)  resolved
+  bkg_ps      10.45 +-  0.92   floor  1.15 (0.80)  resolved
+  bkg_had      4.74 +-  0.79   floor  0.98 (0.77)  resolved
+  bkg_model   11.47 +-  0.89   floor  1.67 (0.85)  resolved
+  model       25.54 +-  0.62   floor  1.89 (0.81)  resolved
+  sig_ISR      0.02 +-  0.04   floor   n/a        not resolved
+  sig_FSR     12.62 +-  1.44   floor   n/a        resolved
+  bkg_ISR      1.78 +-  0.59   floor   n/a        resolved
+  bkg_FSR      3.72 +-  1.14   floor   n/a        resolved
+  scale       13.27 +-  1.43   floor   n/a        resolved
+  total       29.87 +-  0.90   floor  4.23 (0.93)  see paired.py
+cluster per pT bin, %: value +- boot [floor]
+   350- 550    7.30 +-  3.15 [ 6.43]  see paired.py
+   550- 750    6.31 +-  3.40 [ 8.33]  see paired.py
+   750- 950   12.22 +-  4.26 [ 8.69]  see paired.py
+   950-1150    7.09 +-  4.79 [10.69]  see paired.py
+  1150-1350    6.90 +-  3.77 [11.28]  see paired.py
+  1350-1550    9.47 +-  4.79 [10.83]  see paired.py
+  1550-1750    5.35 +-  4.13 [12.32]  see paired.py
+  1750-1950    8.41 +-  4.05 [11.38]  see paired.py
+  1950-2150    9.18 +-  4.51 [12.00]  see paired.py
+  2150-2350   13.08 +-  5.56 [14.73]  see paired.py
+  2350-2550   12.00 +-  5.08 [10.80]  see paired.py
+  2550-2750   16.18 +-  4.88 [10.35]  see paired.py
+  2750-2950    6.15 +-  4.51 [11.39]  see paired.py
+  2950-3150    6.70 +-  4.80 [11.76]  see paired.py
+track per pT bin, %: value +- boot [floor]
+   350- 550    2.42 +-  2.29 [ 7.14]  see paired.py
+   550- 750    3.73 +-  2.89 [ 9.18]  see paired.py
+   750- 950    7.51 +-  3.02 [10.15]  see paired.py
+   950-1150    4.83 +-  3.55 [11.51]  see paired.py
+  1150-1350    8.87 +-  3.95 [12.61]  see paired.py
+  1350-1550   10.75 +-  4.41 [11.22]  see paired.py
+  1550-1750    4.97 +-  4.15 [12.71]  see paired.py
+  1750-1950    6.42 +-  4.17 [11.93]  see paired.py
+  1950-2150    4.66 +-  4.19 [13.29]  see paired.py
+  2150-2350   15.67 +-  5.28 [15.47]  see paired.py
+  2350-2550   10.22 +-  4.48 [12.86]  see paired.py
+  2550-2750   11.93 +-  4.57 [11.45]  see paired.py
+  2750-2950    7.59 +-  4.19 [12.47]  see paired.py
+  2950-3150   11.39 +-  4.62 [12.93]  see paired.py
+sig_model per pT bin, %: value +- boot [floor]
+   350- 550   25.97 +-  0.68 [ 1.00]  resolved
+   550- 750   21.25 +-  1.11 [ 1.25]  resolved
+   750- 950   16.47 +-  1.54 [ 2.02]  resolved
+   950-1150   20.28 +-  2.51 [ 4.24]  resolved
+  1150-1350   13.20 +-  5.70 [ 8.67]  not resolved
+  1350-1550   13.20 +-  5.70 [ 8.67]  n/a (not measured)
+  1550-1750   25.97 +-  0.68 [ 9.87]  n/a (not measured)
+  1750-1950   25.97 +-  0.68 [ 9.87]  n/a (not measured)
+  1950-2150   25.97 +-  0.68 [ 9.87]  n/a (not measured)
+  2150-2350   25.97 +-  0.68 [ 9.87]  n/a (not measured)
+  2350-2550   25.97 +-  0.68 [ 9.87]  n/a (not measured)
+  2550-2750   25.97 +-  0.68 [ 9.87]  n/a (not measured)
+  2750-2950   25.97 +-  0.68 [ 9.87]  n/a (not measured)
+  2950-3150   25.97 +-  0.68 [ 9.87]  n/a (not measured)
+bkg_model per pT bin, %: value +- boot [floor]
+   350- 550   19.15 +-  2.24 [ 3.44]  resolved
+   550- 750   12.05 +-  2.14 [ 5.40]  resolved
+   750- 950   12.37 +-  2.30 [ 5.52]  resolved
+   950-1150   14.86 +-  2.82 [ 7.14]  resolved
+  1150-1350   13.89 +-  3.71 [ 7.37]  not resolved
+  1350-1550   10.40 +-  3.76 [ 6.80]  not resolved
+  1550-1750    6.41 +-  3.91 [ 8.40]  not resolved
+  1750-1950   10.26 +-  5.11 [ 7.33]  not resolved
+  1950-2150   10.61 +-  4.76 [ 8.14]  not resolved
+  2150-2350    9.54 +-  7.13 [ 9.30]  not resolved
+  2350-2550    3.94 +-  5.15 [ 7.43]  not resolved
+  2550-2750    8.46 +-  6.37 [ 6.92]  not resolved
+  2750-2950   11.84 +-  6.33 [ 8.00]  not resolved
+  2950-3150    4.88 +-  4.02 [ 8.32]  not resolved
+scale per pT bin, %: value +- boot [floor]
+   350- 550   23.09 +-  2.04 [  n/a]  resolved
+   550- 750   18.22 +-  3.60 [  n/a]  resolved
+   750- 950   14.96 +-  2.30 [  n/a]  resolved
+   950-1150   12.85 +-  3.11 [  n/a]  resolved
+  1150-1350   13.39 +-  4.66 [  n/a]  resolved
+  1350-1550   13.76 +-  2.92 [  n/a]  resolved
+  1550-1750   11.98 +-  3.92 [  n/a]  resolved
+  1750-1950   13.49 +-  2.86 [  n/a]  resolved
+  1950-2150   17.72 +-  4.28 [  n/a]  resolved
+  2150-2350   14.91 +-  4.70 [  n/a]  resolved
+  2350-2550   10.57 +-  4.47 [  n/a]  resolved
+  2550-2750   22.22 +-  7.96 [  n/a]  resolved
+  2750-2950   22.66 +-  4.69 [  n/a]  resolved
+  2950-3150   15.51 +-  4.31 [  n/a]  resolved
+total per pT bin, %: value +- boot [floor]
+   350- 550   40.42 +-  1.74 [10.69]  see paired.py
+   550- 750   31.34 +-  2.43 [14.27]  see paired.py
+   750- 950   29.22 +-  2.80 [15.37]  see paired.py
+   950-1150   29.51 +-  3.48 [18.81]  see paired.py
+  1150-1350   25.94 +-  4.36 [22.18]  see paired.py
+  1350-1550   26.02 +-  4.70 [20.72]  see paired.py
+  1550-1750   30.21 +-  3.18 [23.47]  see paired.py
+  1750-1950   32.77 +-  3.06 [21.93]  see paired.py
+  1950-2150   34.75 +-  3.55 [23.48]  see paired.py
+  2150-2350   37.48 +-  5.51 [26.94]  see paired.py
+  2350-2550   32.41 +-  4.29 [22.37]  see paired.py
+  2550-2750   40.55 +-  5.81 [20.90]  see paired.py
+  2750-2950   37.74 +-  4.22 [22.64]  see paired.py
+  2950-3150   33.37 +-  3.70 [23.40]  see paired.py
+2026-12-09 04:21:26 watch: done, exit 0, max temp=63C

@@ -1,0 +1,25 @@
+exploratory, not pre-registered | hardest 20 trained on 3M jets (seeds 1-3) minus all constituents trained on 1M jets (seeds 11-13), %
+exploratory, not pre-registered | the groups differ in input information and in training-set size; approximate ATLAS procedure
+exploratory, not pre-registered | by component, inclusive. error = sqrt(b^2 + sd_c20^2/3 + sd_10f^2/3), as in F2
+exploratory, not pre-registered |   sig_model   -4.87 +-  0.94
+exploratory, not pre-registered |   bkg_ps      -3.93 +-  1.02
+exploratory, not pre-registered |   bkg_had     +3.59 +-  1.64
+exploratory, not pre-registered |   bkg_model   -0.03 +-  1.17
+exploratory, not pre-registered |   cluster     -1.10 +-  1.56
+exploratory, not pre-registered |   track       +0.08 +-  0.41
+exploratory, not pre-registered |   scale       -1.22 +-  0.96
+exploratory, not pre-registered | modelling uncertainty per pT bin. error = joint bootstrap of the difference of means only, no seed term
+exploratory, not pre-registered |    350- 550 GeV   -7.57 +-  0.96
+exploratory, not pre-registered |    550- 750 GeV   -6.36 +-  1.04
+exploratory, not pre-registered |    750- 950 GeV   -3.44 +-  1.26
+exploratory, not pre-registered |    950-1150 GeV   -8.02 +-  2.16
+exploratory, not pre-registered |   1150-1350 GeV   -6.25 +-  3.63
+exploratory, not pre-registered |   1350-1550 GeV   -2.15 +-  3.78  (signal modelling not measured here, filled in from lower pT)
+exploratory, not pre-registered |   1550-1750 GeV   -4.08 +-  1.99  (signal modelling not measured here, filled in from lower pT)
+exploratory, not pre-registered |   1750-1950 GeV   -6.47 +-  1.44  (signal modelling not measured here, filled in from lower pT)
+exploratory, not pre-registered |   1950-2150 GeV   -3.38 +-  1.87  (signal modelling not measured here, filled in from lower pT)
+exploratory, not pre-registered |   2150-2350 GeV   -4.65 +-  3.19  (signal modelling not measured here, filled in from lower pT)
+exploratory, not pre-registered |   2350-2550 GeV   -5.66 +-  1.68  (signal modelling not measured here, filled in from lower pT)
+exploratory, not pre-registered |   2550-2750 GeV   -6.40 +-  2.02  (signal modelling not measured here, filled in from lower pT)
+exploratory, not pre-registered |   2750-2950 GeV   -5.26 +-  2.54  (signal modelling not measured here, filled in from lower pT)
+exploratory, not pre-registered |   2950-3150 GeV   -5.54 +-  1.76  (signal modelling not measured here, filled in from lower pT)

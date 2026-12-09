@@ -1,0 +1,57 @@
+run                  R50    total %  model %
+pfn_s2_3f_s0          51.9    32.88    27.77
+pfn_s2_10f_s0         70.6    31.51    25.39
+pfn_s2_30f_s0         77.9    36.07    28.71
+pfn_s2_90f_s0         96.5    36.56    29.31
+pfn_s2_30f_noE_s0     58.5    30.99    24.18
+pfn_s2_30f_c20_s0     71.6    26.68    20.71
+pfn_s2_30f_f002_s0    76.1    33.90    29.36
+3-seed spread: R50 5.74, total 1.82, model 1.34
+
+rule 3, total uncertainty, inclusive, %. error = sqrt(boot^2 + (1 + w^2 + (1-w)^2) seed^2), seed taken about the A slope
+|B - trend| / error > 2.64 rejects H0, 2 to 2.64 is tension
+  no energy            R50   58.5  between 0.3M and 1M (w 0.39)  trend  32.34  B - trend  -1.36  boot  0.70  seed  1.70  error  2.22  pull 0.61  within
+  hardest 20           R50   71.6  between 1M and 3M (w 0.15)  trend  32.20  B - trend  -5.52  boot  0.73  seed  4.30  error  5.73  pull 0.96  within
+  pT fraction > 0.002  R50   76.1  between 1M and 3M (w 0.76)  trend  34.98  B - trend  -1.07  boot  0.54  seed  4.30  error  5.53  pull 0.19  within
+  H0 not rejected
+per pT bin, B - trend +- boot, trend at the inclusive R50. Descriptive only, never decides H0.
+  pT GeV                  no energy            hardest 20   pT fraction > 0.002
+   350- 550           +4.05 +- 2.00         -5.15 +- 1.94         +1.07 +- 1.55
+   550- 750           +0.25 +- 2.04         -5.49 +- 2.77         -3.35 +- 2.17
+   750- 950           +5.82 +- 3.07         -4.25 +- 2.26         -2.70 +- 2.21
+   950-1150           +1.77 +- 3.37         -9.65 +- 3.24         -4.70 +- 3.03
+  1150-1350          +10.89 +- 4.35         -2.44 +- 3.96         -4.21 +- 3.99
+  1350-1550           +9.50 +- 3.60         -2.95 +- 3.72         +0.65 +- 3.43
+  1550-1750           +3.63 +- 2.88         -4.47 +- 2.92         -1.90 +- 2.82
+  1750-1950           +5.60 +- 3.20         -2.92 +- 3.09         -2.53 +- 2.61
+  1950-2150           +3.66 +- 3.49         -2.10 +- 3.57         +3.24 +- 3.93
+  2150-2350           -0.98 +- 3.54         -2.26 +- 4.19         -3.57 +- 3.54
+  2350-2550           +2.80 +- 3.44         -2.98 +- 2.98         -1.89 +- 3.07
+  2550-2750           -0.56 +- 3.47         -7.29 +- 3.50         -0.59 +- 2.42
+  2750-2950           -0.10 +- 3.14         -4.32 +- 3.54         -2.37 +- 3.58
+  2950-3150           +0.95 +- 3.06         -2.44 +- 3.36         -3.30 +- 3.01
+
+rule 3, modelling uncertainty, inclusive, %. error = sqrt(boot^2 + (1 + w^2 + (1-w)^2) seed^2), seed taken about the A slope
+|B - trend| / error > 2.64 rejects H0, 2 to 2.64 is tension
+  no energy            R50   58.5  between 0.3M and 1M (w 0.39)  trend  26.84  B - trend  -2.66  boot  0.51  seed  1.20  error  1.57  pull 1.70  within
+  hardest 20           R50   71.6  between 1M and 3M (w 0.15)  trend  25.89  B - trend  -5.18  boot  0.53  seed  3.15  error  4.19  pull 1.23  within
+  pT fraction > 0.002  R50   76.1  between 1M and 3M (w 0.76)  trend  27.91  B - trend  +1.45  boot  0.46  seed  3.15  error  4.05  pull 0.36  within
+  H0 not rejected
+per pT bin, B - trend +- boot, trend at the inclusive R50. Descriptive only, never decides H0.
+  pT GeV                  no energy            hardest 20   pT fraction > 0.002
+   350- 550           +0.67 +- 1.38         -8.14 +- 1.33         +0.23 +- 1.17
+   550- 750           -0.49 +- 1.28         -7.88 +- 1.46         -1.67 +- 1.24
+   750- 950           +2.03 +- 1.71         -3.01 +- 1.70         -1.67 +- 1.44
+   950-1150           +0.88 +- 3.09         -8.01 +- 2.68         -2.83 +- 2.15
+  1150-1350           +6.14 +- 4.57         -1.45 +- 4.42         -2.02 +- 4.17
+  1350-1550           +8.55 +- 4.23         -0.63 +- 4.94         -1.34 +- 3.87
+  1550-1750           +1.32 +- 2.80         -4.17 +- 2.53         +0.03 +- 2.07
+  1750-1950           +2.09 +- 2.83         -4.85 +- 2.60         -0.59 +- 2.53
+  1950-2150           +3.58 +- 3.24         -0.57 +- 3.43         +3.43 +- 3.95
+  2150-2350           +2.53 +- 3.36         -0.75 +- 4.11         -1.19 +- 3.15
+  2350-2550           +2.25 +- 3.57         -4.34 +- 2.92         -0.88 +- 3.23
+  2550-2750           +2.45 +- 3.06         -3.78 +- 2.93         -0.38 +- 2.36
+  2750-2950           +1.80 +- 3.38         -4.65 +- 3.84         -0.52 +- 3.40
+  2950-3150           +1.80 +- 3.10         -4.59 +- 3.29         -0.37 +- 2.76
+
+figure: /home/rawad/atlas_data/h0_figure.pdf

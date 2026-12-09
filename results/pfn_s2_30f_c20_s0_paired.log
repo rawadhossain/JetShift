@@ -1,0 +1,65 @@
+scoring all of test_nominal
+scores vs saved on files 000-037: 0 jets differ by > 1e-5
+set      jets      matched  fraction  twins in files 038+  repeats dropped  (test_nominal: 10306813 jets)
+esup     2000000   2000000   1.0000   0.626   0
+esdown   2000000   2000000   1.0000   0.625   0
+cer      1999983   1997986   0.9990   0.626   0
+cpos     2000000   2000000   1.0000   0.626   0
+teg      2000000    900460   0.4502   0.620   33114   semi-paired
+tej      2000000    762772   0.3814   0.618   0   semi-paired
+tfl      2000000   1097463   0.5487   0.631   0   semi-paired
+tfj      2000000    802878   0.4014   0.612   0   semi-paired
+bias     2000000   1664925   0.8325   0.634   0
+signal in the semi-paired sets: 2241678 entries, 1544611 different jets
+pfn_s2_30f_c20_s0, 200 replicas, %: unpaired value, unpaired floor, paired +- boot, rule 1
+  es          9.00   1.47     8.53 +-  0.50  resolved
+  cer         2.58   1.09     2.19 +-  0.36  resolved
+  cpos        0.76   0.97     0.06 +-  0.08  not resolved
+  cluster     9.40   2.33     8.81 +-  0.52  resolved
+  eff         1.84   1.44     1.01 +-  0.46  resolved  (semi)
+  fake        4.55   1.46     4.32 +-  0.53  resolved  (semi)
+  bias        0.47   1.14     0.07 +-  0.05  not resolved
+  track       4.93   2.58     4.44 +-  0.55  resolved  (semi)
+cluster per pT bin
+  350-550    16.93   6.17    14.90 +-  1.03  resolved
+  550-750     8.29   8.02    10.68 +-  1.65  resolved
+  750-950    10.87   8.37     9.28 +-  1.63  resolved
+  950-1150   16.40  10.43    10.32 +-  1.99  resolved
+  1150-1350  14.67  11.21    11.49 +-  2.16  resolved
+  1350-1550  11.71  11.10    13.71 +-  2.37  resolved
+  1550-1750   9.11  12.19    11.48 +-  2.33  resolved
+  1750-1950  11.68  11.40     9.87 +-  2.15  resolved
+  1950-2150   9.76  12.52    12.23 +-  2.27  resolved
+  2150-2350  12.50  14.70    12.63 +-  2.78  resolved
+  2350-2550  14.99  11.07    11.07 +-  2.21  resolved
+  2550-2750   8.37   9.91     6.61 +-  1.73  resolved
+  2750-2950  12.52  11.36    15.22 +-  2.27  resolved
+  2950-3150  14.50  12.41    12.11 +-  2.22  resolved
+track per pT bin
+  350-550     3.37   6.83     4.37 +-  2.27  not resolved  (semi)
+  550-750     4.88   8.42     3.54 +-  2.07  not resolved  (semi)
+  750-950     7.37   9.26     5.09 +-  2.42  not resolved  (semi)
+  950-1150    7.34  11.21     5.78 +-  2.64  not resolved  (semi)
+  1150-1350  11.93  12.30     3.32 +-  1.62  not resolved  (semi)
+  1350-1550   7.44  11.03     4.87 +-  2.00  not resolved  (semi)
+  1550-1750   6.23  13.07     5.53 +-  1.54  resolved  (semi)
+  1750-1950   2.45  11.67     3.63 +-  1.61  not resolved  (semi)
+  1950-2150   8.87  13.23     4.15 +-  1.96  not resolved  (semi)
+  2150-2350  14.48  16.12     9.80 +-  2.18  resolved  (semi)
+  2350-2550   8.82  12.05     6.72 +-  1.85  resolved  (semi)
+  2550-2750   7.30  11.43     4.82 +-  1.53  resolved  (semi)
+  2750-2950   5.11  12.89     2.46 +-  2.18  not resolved  (semi)
+  2950-3150  10.56  13.33     5.48 +-  2.03  not resolved  (semi)
+signed inclusive R50 shift per set, R_var/R_ref - 1; rule 1: |shift| > 2 err
+  esup     -5.17 +- 0.45  resolved
+  esdown   -8.53 +- 0.50  resolved
+  cer      -2.19 +- 0.36  resolved
+  cpos     -0.06 +- 0.12  not resolved
+  teg      -1.01 +- 0.49  resolved
+  tej      -0.60 +- 0.38  not resolved
+  tfl      -3.06 +- 0.61  resolved
+  tfj      -4.32 +- 0.53  resolved
+  bias     +0.07 +- 0.06  not resolved
+total (any detector set here, or modelling/scale from unc_check.py), inclusive then pT bins:
+  y y y y y y y y y y y y y y y
+2026-12-08 14:13:45 watch: done, exit 0, max temp=62C

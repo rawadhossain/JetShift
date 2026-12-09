@@ -1,0 +1,56 @@
+run                  R50    total %  model %
+pfn_s2_30f_s0         77.9    36.07    28.71
+pfn_s2_30f_s3         87.2    35.26    28.52
+pfn_s2_30f_s4         92.3    32.46    26.10
+pfn_s2_30f_s1         89.0    33.61    26.89
+pfn_s2_30f_s2         86.1    37.16    29.51
+pfn_s2_30f_s1lap      84.2    33.45    25.87
+pfn_s2_30f_c20_s0     71.6    26.68    20.71
+pfn_s2_30f_c20_s1     65.9    27.15    21.78
+pfn_s2_30f_c20_s2     71.0    26.44    20.76
+pfn_s2_30f_c20_s3     72.7    25.06    19.49
+pfn_s2_10f_s0         70.6    31.51    25.39
+pfn_s2_10f_s11        70.9    30.54    23.18
+pfn_s2_10f_s12        74.7    29.94    25.54
+pfn_s2_10f_s13        72.5    31.23    25.86
+
+F1, 3M: laptop s0 s3 s4, Colab s1 s2. R50 as is, the rest in %
+offset = mean(laptop) - mean(Colab), detected if |offset| > 3.18 x error (pooled sd, 3 dof)
+component    mean  sd(5)  pooled   boot  sd/boot   offset +- err    platform                  s1lap - s1 +- boot
+R50         86.50   5.32    6.05   0.65     8.24    -1.75 +-  5.52  not seen, |off| < 19.32     -4.83 +-  0.49
+es          12.30   1.73    1.83   0.50     3.49    -1.29 +-  1.67  not seen, |off| < 6.59      +1.12 +-  0.61
+cer          2.56   0.27    0.25   0.41     0.67    -0.30 +-  0.23  not seen, |off| < 1.03      -0.20 +-  0.53
+cpos         0.06   0.06    0.05   0.09     0.61    -0.05 +-  0.05  not seen, |off| < 0.21      -0.09 +-  0.15
+cluster     12.56   1.75    1.84   0.52     3.38    -1.32 +-  1.68  not seen, |off| < 6.66      +1.05 +-  0.65
+eff          1.04   0.31    0.36   0.46     0.67    +0.02 +-  0.33  not seen, |off| < 1.05      +0.47 +-  0.34
+fake         5.14   0.40    0.38   0.53     0.76    -0.43 +-  0.35  not seen, |off| < 1.53      +0.33 +-  0.43
+bias         0.01   0.01    0.01   0.04     0.31    +0.01 +-  0.01  not seen, |off| < 0.04      -0.01 +-  0.05
+track        5.25   0.44    0.43   0.55     0.79    -0.43 +-  0.39  not seen, |off| < 1.67      +0.40 +-  0.44
+sig_model   23.72   1.30    1.28   0.49     2.66    -1.23 +-  1.17  not seen, |off| < 4.95      -0.50 +-  0.41
+bkg_ps      12.84   1.46    1.67   1.01     1.45    +0.37 +-  1.53  not seen, |off| < 5.23      -2.35 +-  0.70
+bkg_had      6.13   4.26    4.92   0.77     5.52    +0.01 +-  4.49  not seen, |off| < 14.31     +1.75 +-  0.60
+bkg_model   14.75   1.23    1.20   0.96     1.28    +1.19 +-  1.10  not seen, |off| < 4.68      -1.18 +-  0.70
+model       27.94   1.40    1.60   0.68     2.07    -0.42 +-  1.46  not seen, |off| < 5.07      -1.01 +-  0.52
+scale       15.85   0.38    0.42   1.33     0.29    +0.19 +-  0.39  not seen, |off| < 1.42      +0.39 +-  0.76
+total       34.91   1.89    2.12   0.81     2.34    -0.78 +-  1.94  not seen, |off| < 6.95      -0.16 +-  0.61
+R50 per-training sd: ours 5.32 (5 seeds, 3M jets, itself about 35% uncertain)
+ATLAS Table 4 (9M jets, about 25% uncertain): at most 5.69, 5.24 with a 0.70 statistical part removed
+
+F2, hardest 20 (3M) minus all constituents (1M), %. error = sqrt(b^2 + sd_c20^2/n + sd_10f^2/n)
+deciding: c20 s1-s3, 10f s11-s13
+  R50 69.86 and 72.73, difference -2.87 +- 2.32: matched (2 x error)
+  model difference -4.18 +- 1.14, nu 4.83, one-sided threshold t(0.95) x error = 2.31
+    unadjusted   -4.18  beyond
+    R50-adjusted -2.82  beyond
+  total difference -4.35 +- 0.83, nu 6.01, one-sided threshold t(0.95) x error = 1.62
+  F2 outcome: confirmed
+reported only: with the seed-0 runs
+  R50 70.30 and 72.18, difference -1.89 +- 1.80: matched (2 x error)
+  model difference -4.31 +- 0.85, nu 8.51, one-sided threshold t(0.95) x error = 1.58
+    unadjusted   -4.31  beyond
+    R50-adjusted -3.41  beyond
+  total difference -4.47 +- 0.71, nu 13.23, one-sided threshold t(0.95) x error = 1.25
+
+F3, descriptive: slope against ln R50 over the 5 seeds, points of uncertainty per unit
+  total  3M seeds  -20.47 +- 12.61   A trend 1M-3M  +45.72, 3M-9M   +2.30
+  model  3M seeds  -14.64 +-  9.69   A trend 1M-3M  +33.29, 3M-9M   +2.81
