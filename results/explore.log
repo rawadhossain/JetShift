@@ -23,3 +23,8 @@ exploratory, not pre-registered |   2350-2550 GeV   -5.66 +-  1.68  (signal mode
 exploratory, not pre-registered |   2550-2750 GeV   -6.40 +-  2.02  (signal modelling not measured here, filled in from lower pT)
 exploratory, not pre-registered |   2750-2950 GeV   -5.26 +-  2.54  (signal modelling not measured here, filled in from lower pT)
 exploratory, not pre-registered |   2950-3150 GeV   -5.54 +-  1.76  (signal modelling not measured here, filled in from lower pT)
+exploratory, not pre-registered | F2 R50 adjustment with other 1M-3M slopes. slope = (mean model 3M - mean model 1M) / (mean ln R50 3M - mean ln R50 1M)
+exploratory, not pre-registered | deciding difference -4.18, mean ln R50 c20 - 10f -0.0409, one-sided threshold 2.31. The locked verdict does not change
+exploratory, not pre-registered |   locked: 3M seed 0 against 1M seed 0                                  slope  33.29  adjusted difference -2.82
+exploratory, not pre-registered |   3M 5-seed mean against 1M seed 0                                     slope  12.62  adjusted difference -3.67
+exploratory, not pre-registered |   3M 5-seed mean against 1M 4-seed mean (includes seeds 11-13 of F2)   slope  16.43  adjusted difference -3.51
