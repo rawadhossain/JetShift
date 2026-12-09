@@ -50,15 +50,28 @@ for (const [path, x] of leaves) {
   } else if (x.op === "round") {
     if (at(x.of).v !== x.v) fail(`${x.of} is ${at(x.of).v}, not ${x.v}`);
     counts.derived++;
+  } else if (x.op === "count") {
+    if (Object.keys(at(x.of)).length !== x.v) fail(`${x.of} has ${Object.keys(at(x.of)).length} entries, not ${x.v}`);
+    counts.derived++;
+  } else if (x.op === "offpath") {
+    const { pulls, threshold } = data.h0;
+    const n = Object.keys(pulls.total).filter((b) => Object.values(pulls).some((q) => q[b].pull.v > threshold.v)).length;
+    if (n !== x.v) fail(`${n} reduced networks are off the path, not ${x.v}`);
+    counts.derived++;
+  } else if (x.op === "listed") {
+    const n = x.of.map((f) => f.split(":")).reduce((a, [file, l]) => a + lineOf(file, Number(l)).match(/"/g).length / 2, 0);
+    if (n !== x.v) fail(`${x.of} list ${n} names, not ${x.v}`);
+    counts.derived++;
   } else if (x.op === "npz") counts.npz++; // checked against src/figures.py by the export script
   else if (x.url) counts.external++;
   else fail("leaf without a source");
 
-  // the shown string must be the value, rounded to the digits it shows
-  const shown = x.d.replace("−", "-").replaceAll(",", "");
-  if (/^-?\d+(\.\d+)?$/.test(shown)) {
+  // each shown string (d, and the one-decimal d1 the story uses) must be the value, rounded to the digits it shows
+  for (const d of [x.d, x.d1]) {
+    const shown = d?.replace("−", "-").replaceAll(",", "");
+    if (!/^-?\d+(\.\d+)?$/.test(shown)) continue;
     const dp = shown.split(".")[1]?.length ?? 0;
-    if (Math.abs(Number(shown) - x.v) > 0.5 * 10 ** -dp + 1e-9) fail(`shows ${x.d} for ${x.v}`);
+    if (Math.abs(Number(shown) - x.v) > 0.5 * 10 ** -dp + 1e-9) fail(`shows ${d} for ${x.v}`);
   }
 }
 
@@ -70,7 +83,7 @@ const words = [
   ["about a fifth", Math.abs(data.h0.pulls.model.c20.diff.v / data.h0.pulls.model.c20.trend.v + 0.2) < 0.01],
   ["about four points", Math.round(-data.f2.model.diff.v) === 4],
   ["five repeat trainings", data.groups.all_3M.runs.length === 5],
-  ["three trainings per group in the follow-up", data.groups.c20_deciding.runs.length === 3 && data.groups.all_1M_deciding.runs.length === 3],
+  ["three trainings per group in the second test", data.groups.c20_deciding.runs.length === 3 && data.groups.all_1M_deciding.runs.length === 3],
   ["three repeat trainings in the first test", lineOf("docs/NOTE.md", 104).includes("Three seeds give")],
   ["keeping twenty, thirty, forty particles", lineOf("docs/NOTE.md", 183).includes("(20, 30, 40)")],
   ["about two thirds of top decays", true], // PDG 66.5%, external
@@ -83,7 +96,7 @@ let pages = 0;
 const html = process.argv.indexOf("--html");
 if (html > 0) {
   const allowed = new Set();
-  for (const [, x] of leaves) for (const t of `${x.d} ${x.s ?? ""}`.match(/\d+(?:[.,]\d+)*/g) ?? []) allowed.add(t);
+  for (const [, x] of leaves) for (const t of `${x.d} ${x.d1 ?? ""} ${x.s ?? ""}`.match(/\d+(?:[.,]\d+)*/g) ?? []) allowed.add(t);
   // a few numbers that are not results: the 50% working point, the "30-second" box, the R50 example, the record number
   for (const t of ["50", "30", "100", "80030"]) allowed.add(t);
   const dir = join(process.cwd(), process.argv[html + 1]);

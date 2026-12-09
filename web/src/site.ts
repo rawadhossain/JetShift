@@ -1,7 +1,7 @@
 // Names and links in one place, so they can change without touching the pages.
 export const SITE = {
   name: "JetShift",
-  url: "https://jetshift.vercel.app", // shortcut: placeholder until the site has a real address; used for Open Graph links
+  url: "https://jet-shift.vercel.app",
   repo: "https://github.com/rawadhossain/jetshift",
   note: "https://github.com/rawadhossain/jetshift/blob/main/docs/NOTE.md",
   dataset: "https://opendata.cern.ch/record/80030",

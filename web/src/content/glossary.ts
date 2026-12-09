@@ -67,7 +67,7 @@ export const GLOSSARY: Entry[] = [
     id: "constituents",
     theme: "particles",
     term: "Constituents",
-    text: `The individual particles (or particle-like objects) that make up a jet. The network in this study sees up to ${setup.max_constituents.d} of them per jet, ordered from most to least energetic. If a jet is a handful of sand, the constituents are the grains.`,
+    text: `The individual particles (or particle-like objects) that make up a jet. The network in this study sees up to ${setup.max_constituents.d} of them per jet, ordered from most to least energetic.`,
   },
   {
     id: "detector-uncertainty",
@@ -91,7 +91,7 @@ export const GLOSSARY: Entry[] = [
     id: "hadronisation",
     theme: "particles",
     term: "Hadronisation",
-    text: "The step in which quarks and gluons, which cannot exist alone, bind into the particles we actually detect. Simulation programs describe it with different models, and the differences are one source of modelling uncertainty. Like two recipes that turn the same ingredients into slightly different loaves.",
+    text: "The step in which quarks and gluons, which cannot exist alone, bind into the particles we actually detect. Simulation programs describe it with different models, and the differences are one source of modelling uncertainty.",
   },
   {
     id: "herwig",
@@ -127,7 +127,7 @@ export const GLOSSARY: Entry[] = [
     id: "neural-network",
     theme: "machine-learning",
     term: "Neural network",
-    text: `A computer model that learns a task from examples instead of following hand-written rules. It adjusts many internal numbers (about ${setup.params_about.d} in ours) until its answers on the examples are as good as it can make them. Like a student who learns to recognise birds by looking at thousands of labelled photos.`,
+    text: `A computer model that learns a task from examples instead of following hand-written rules. It adjusts many internal numbers (about ${setup.params_about.d} in ours) until its answers on the examples are as good as it can make them.`,
   },
   {
     id: "noise-floor",
@@ -169,7 +169,7 @@ export const GLOSSARY: Entry[] = [
     id: "parton-shower",
     theme: "particles",
     term: "Parton shower",
-    text: "The cascade in which a quark or gluon from a collision gives off more quarks and gluons as it flies away, each of which can do the same. Simulation programs describe this cascade with different approximations. Like a firework that splits into smaller sparks, which split again.",
+    text: "The cascade in which a quark or gluon from a collision gives off more quarks and gluons as it flies away, each of which can do the same. Simulation programs describe this cascade with different approximations.",
   },
   {
     id: "pre-registration",
@@ -247,7 +247,7 @@ export const GLOSSARY: Entry[] = [
     id: "tracker",
     theme: "detector",
     term: "Tracker",
-    text: "The innermost part of the detector, which records the paths of charged particles. A magnetic field bends those paths, and the amount of bending tells each particle's momentum: the straighter the path, the larger the momentum. Like judging a skater's momentum from how wide their turns are.",
+    text: "The innermost part of the detector, which records the paths of charged particles. A magnetic field bends those paths, and the amount of bending tells each particle's momentum: the straighter the path, the larger the momentum.",
   },
   {
     id: "training-data",
