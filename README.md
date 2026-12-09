@@ -2,89 +2,108 @@
 
 # JetShift
 
-**Can two boosted top taggers reach the same accuracy while carrying different modelling uncertainties?**
+**Does a better boosted top tagger have to be a more fragile one?**
+
+An independent study of training data, input information and retraining noise on ATLAS Open Data.
+
+[Interactive Website](https://jet-shift.vercel.app) · [Technical Note](docs/NOTE.md) · [Study Protocol](docs/SPEC.md) · [CERN Open Data](https://opendata.cern.ch/record/80030)
 
 <br>
 
 <a href="https://jet-shift.vercel.app">
-  <img src="docs/media/atlas-hero.gif" alt="Stylised end-on illustration of the ATLAS detector showing a three-core top-quark jet and a single-core quark or gluon jet" width="480" />
+  <img src="docs/media/atlas-hero.gif" alt="Stylised end-on illustration of the ATLAS detector comparing a three-core top-quark jet and a single-core quark or gluon jet" width="480" />
 </a>
+
+<sub>Stylised end-on illustration of the ATLAS detector showing a three-core top-quark jet and a single-core quark or gluon jet. Illustrative animation only, not a real or simulated collision event. Click to explore the full story at <a href="https://jet-shift.vercel.app">jet-shift.vercel.app</a>.</sub>
 
 </div>
 
+<br>
+
+*Independent study using ATLAS Open Data. This is not an official ATLAS result. All uncertainties follow ATLAS's approximate open-data procedure rather than a full physics-analysis evaluation.*
 
 ---
 
-## Why this question matters
+## The question
 
-In 2024, ATLAS released a public boosted top-tagging dataset with systematic variations built in and compared several neural-network taggers [1, 2]. Top taggers separate jets from hadronically decaying top quarks (typically three energy cores) from ordinary quark and gluon jets (typically one core), judged by background rejection at 50% signal efficiency (`R50`).
+Can two boosted top taggers reach similar accuracy while carrying different modelling uncertainties?
 
-The ATLAS comparison showed a stark trade-off: the taggers that rejected background best also shifted most when the simulation changed. In ATLAS's benchmark values, ParticleNet reached `R50 = 156` with 42% total uncertainty, while an Energy Flow Network reached `R50 = 24` with 26%. If higher rejection always brings higher simulation sensitivity, part of the gain disappears once systematic uncertainties enter a physics analysis.
+In 2024, ATLAS published an open boosted top-tagging dataset with systematic variations built in and benchmarked several neural-network taggers [1, 2]. Top taggers separate three-core jets from hadronically decaying top quarks from single-core quark and gluon jets, measured by background rejection at 50% signal efficiency (`R50`).
 
-We wanted to test whether that fragility is tied to accuracy itself, or whether the route taken to reach that accuracy changes the uncertainty.
+The benchmark revealed a sharp tension: the strongest taggers also moved the most when the simulation changed. ParticleNet reached `R50 = 156` with 42% total uncertainty, while an Energy Flow Network reached `R50 = 24` with 26%. If higher rejection always carries higher sensitivity to simulation choices, gains in raw tagging power are partly lost once systematic uncertainties enter an analysis.
 
 ---
 
-## What we investigated and how we tested it
+## What we did
 
-Instead of comparing different architectures, we kept one network fixed—the 754,501-parameter Particle Flow Network (PFN) from the ATLAS paper—and varied three things:
+To separate training choices from architecture differences, we held one model fixed—the 754,501-parameter Particle Flow Network (PFN) from the ATLAS paper—and varied three levers:
 
-- **Training-set size:** 0.3M, 1M, 3M and 9M jets from CERN Open Data record 80030 (up to 80 Unified Flow Object constituents per jet).
+- **Training-set size:** 0.3M, 1M, 3M and 9M jets (up to 80 Unified Flow Object constituents per jet).
 - **Input information (at 3M jets):** removing energy features, keeping only the 20 hardest constituents, or dropping constituents below 0.2% of the jet's constituent `pT` sum.
-- **Random initialisation:** five independent trainings at 3M jets, plus three fresh runs per group for the matched-accuracy follow-up.
+- **Random initialisation:** five independent trainings at 3M jets, plus three fresh runs per group in a subsequent matched-accuracy test.
 
-Every network was trained with per-jet training weights, early stopping (patience 10) and a 270M-jet compute cap, and never saw any systematic-variation sample during training. Every model was evaluated on the same 3.8M nominal test jets using ATLAS's approximate uncertainty procedure (verified to match the official `calc.py` to zero discrepancy on fixed predictions). On top of that procedure we added three statistical controls: random-halves noise floors, paired detector comparisons on matched jets, and a 200-replica joint bootstrap shared across models.
+Every network trained with per-jet weights, early stopping (patience 10) and a 270M-jet cap, and never saw any systematic-variation sample during training.
+
+---
+
+## How we tested it
+
+All runs use CERN Open Data record 80030 and are evaluated on the same 3.8M nominal test jets. Uncertainties follow ATLAS's approximate procedure—verified to match the official `calc.py` to zero discrepancy on fixed predictions—extended with three statistical controls: random-halves noise floors, paired detector variations on matched jets, and a 200-replica joint bootstrap shared across models.
 
 <p align="center">
-  <img src="docs/media/pipeline.svg" alt="Experimental pipeline from ATLAS Open Data through the fixed Particle Flow Network to common evaluation and uncertainty controls" width="900" />
+  <img src="docs/media/pipeline.svg" alt="Experimental pipeline from ATLAS Open Data through the fixed Particle Flow Network to common evaluation and statistical controls" width="900" />
 </p>
 
-The initial study was pre-registered before its accuracy or uncertainty values were computed. After seeing those results, we wrote a separate follow-up protocol and locked its rules and stopping conditions in [docs/FOLLOWUP.md](docs/FOLLOWUP.md) before training any follow-up run.
+The first sweep across data sizes and input sets was pre-registered before its `R50` or uncertainty values were computed. After reviewing those results, we locked a second follow-up protocol—covering training variability, accuracy-vs-uncertainty slopes, and a fresh matched-accuracy comparison—before training any follow-up run.
 
 ---
 
 ## What we found
 
-### 1. More training data raised accuracy, while uncertainty stayed flat
+### 1. More data, not lower uncertainty
 
-In the pre-registered sweep across training sizes, `R50` rose from **51.9** at 0.3M jets to **96.5** at 9M jets. Total uncertainty did not fall with it: it measured **32.9%** at 0.3M, **31.5%** at 1M, **36.1%** at 3M and **36.6%** at 9M (with modelling uncertainty at 27.8%, 25.4%, 28.7% and 29.3%).
+<p align="center">
+  <img src="docs/media/finding-data-size.png" alt="R50 rises from 51.9 to 96.5 across 0.3M to 9M training jets while total uncertainty moves from 32.9% to 36.6%" width="900" />
+</p>
 
-Removing input features at 3M jets did not move any single run off that trend beyond the pre-registered threshold, so the accuracy-only hypothesis was **not rejected**. That outcome had low statistical power: the combined error was dominated by training variability estimated from only three seeds.
+Growing the training set 30× raised `R50` from **51.9** to **96.5**, while total uncertainty moved from **32.9%** to **36.6%** (modelling uncertainty from **27.8%** to **29.3%**). In the same pre-registered sweep, removing input information at 3M jets did not push any single run off that trend beyond the pre-registered threshold, so the accuracy-only hypothesis was **not rejected**. Because that test relied on single runs and a three-seed spread estimate, it had low statistical power and does not establish that accuracy alone sets uncertainty.
 
-### 2. Training variability at 3M jets is much larger than single-run statistical error
+### 2. Training variability at 3M jets
 
-Across five independent trainings of the 3M all-constituent PFN, `R50` scattered by **5.32** (standard deviation)—more than eight times the **0.65** bootstrap error of a single evaluation. Total uncertainty scattered by **1.89** percentage points (vs 0.81 bootstrap) and modelling uncertainty by **1.40** points (vs 0.68 bootstrap). Retraining the same seed on different hardware shifted `R50` by **−4.83 ± 0.49**, roughly the size of a fresh seed. No offset between laptop and Colab training was detected, though the bounds are wide (`|offset| < 19.32` in `R50`, `< 6.95` points in total uncertainty).
+<p align="center">
+  <img src="docs/media/finding-variability.png" alt="Five independent 3M-jet trainings scatter by 5.32 in R50 versus 0.65 single-run bootstrap error, an 8.2x ratio" width="900" />
+</p>
 
-Looking at **accuracy and uncertainty across training runs** (descriptive, with no pass/fail test), seeds that reached higher `R50` did not show higher uncertainty: the slopes against `ln(R50)` were **−20.5 ± 12.6** for total uncertainty and **−14.6 ± 9.7** for modelling uncertainty, pointing opposite to the data-size trend. Quoting uncertainty from one trained network with bootstrap errors alone understates how much the numbers move on retraining.
+Over five independent 3M-jet trainings, `R50` scattered by **5.32** (standard deviation)—more than eight times the **0.65** bootstrap error of a single evaluation. Total uncertainty scattered by **1.89** percentage points (vs **0.81** bootstrap) and modelling uncertainty by **1.40** points (vs **0.68** bootstrap). Retraining the same seed on different hardware moved `R50` by **−4.83 ± 0.49**, close to a fresh seed, while laptop-vs-Colab offsets were not detected within wide bounds (`|offset| < 19.32` in `R50`, `< 6.95` points in total uncertainty).
+
+Examining **accuracy and uncertainty across training runs** (descriptive only, with no pass/fail rule), seeds that landed at higher `R50` did not show higher uncertainty: slopes against `ln(R50)` were **−20.5 ± 12.6** for total uncertainty and **−14.6 ± 9.7** for modelling uncertainty. Error bars from a single trained network therefore understate how much results shift on retraining.
 
 ### 3. Comparing configurations at similar accuracy
 
-In the locked follow-up, we compared three fresh runs of the hardest-20 PFN trained on 3M jets (`R50 = 69.86`) against three fresh runs of the all-constituent PFN trained on 1M jets (`R50 = 72.73`), leaving out the initial seed-0 runs that suggested the comparison. The two groups are matched under the predefined `R50` criterion (difference **−2.87 ± 2.32**).
-
-At that matching, the hardest-20 group's modelling uncertainty is **4.18 ± 1.14 percentage points lower** (20.68% vs 24.86%), beyond the locked one-sided threshold of 2.31, and remains beyond it after the predefined `R50` adjustment (**−2.82**). Total uncertainty is **4.35 ± 0.83** points lower (26.22% vs 30.57%, reported only).
-
 <p align="center">
-  <img src="docs/media/matched-accuracy.png" alt="Matched-accuracy comparison showing modelling and total uncertainty for hardest-20 3M PFNs versus all-constituent 1M PFNs" width="900" />
+  <img src="docs/media/matched-accuracy.png" alt="Hardest-20 3M PFNs show 4.18 ± 1.14 percentage points lower modelling uncertainty than all-constituent 1M PFNs at matched R50" width="900" />
 </p>
 
-Because the two configurations differ in **both** input information (20 vs up to 80 constituents) and training-set size (3M vs 1M jets), this result does not identify constituent removal as the sole cause. An exploratory breakdown (recorded in [results/explore.log](results/explore.log)) places most of the gap in signal modelling and background parton shower, with background hadronisation moving the other way.
+In the locked follow-up, three fresh trainings of the hardest-20 PFN on 3M jets (`R50 = 69.86`) matched three fresh trainings of the all-constituent PFN on 1M jets (`R50 = 72.73`) under the predefined `R50` criterion (difference **−2.87 ± 2.32**, excluding the initial seed-0 runs). At that matching, the hardest-20 group showed **4.18 ± 1.14 percentage points lower modelling uncertainty** (20.68% vs 24.86%), exceeding the locked one-sided threshold of 2.31 and remaining beyond it after the predefined `R50` adjustment (**−2.82**). Total uncertainty was **4.35 ± 0.83** points lower (26.22% vs 30.57%, reported only).
+
+Because the two configurations differ in **both** input information (20 vs up to 80 constituents) and training-set size (3M vs 1M jets), this test does not isolate constituent removal as the cause. Exploratory breakdowns ([results/explore.log](results/explore.log)) place most of the gap in signal modelling and background parton shower, with background hadronisation shifting the other way.
 
 ---
 
-## Limitations and scope
+## Limitations
 
-- **Cause is not isolated:** input information and training-set size changed together in the matched-accuracy comparison.
-- **Single architecture:** all tests use one PFN architecture; other tagger families were not tested.
-- **Approximate uncertainties:** numbers follow ATLAS's published open-data procedure, and the signal modelling component rests on about 194k Pythia and 181k Herwig top jets.
-- **Finite seed counts:** five runs at 3M jets and three per matched group leave seed-spread estimates uncertain by tens of percent.
+- **Confounded variables:** input information and training-set size changed together in the matched-accuracy comparison; isolating the cause requires varying one at a time.
+- **One architecture:** all tests use a single PFN architecture and do not show whether other tagger families behave the same way.
+- **Approximate uncertainties:** all numbers come from ATLAS's open-data procedure, and the signal modelling component rests on roughly 194k Pythia and 181k Herwig top jets.
+- **Small seed counts:** five runs at 3M jets and three per matched group leave seed-spread estimates uncertain by tens of percent.
 
-The full methods, tables and discussion are in [docs/NOTE.md](docs/NOTE.md).
+The complete methodology, tables and discussion are in [docs/NOTE.md](docs/NOTE.md).
 
 ---
 
 ## Reproducing the experiments
 
-Requirements: Python 3.11 with PyTorch 2.15.0, NumPy 2.4.6, SciPy 1.17.1, h5py 3.16.0 and matplotlib 3.11.2 (`scikit-learn` for tests). Datasets live outside the repository under `DATA_DIR`.
+Datasets live outside the repository under `DATA_DIR` (CERN Open Data record 80030). Training runs are defined with fixed flags in `scripts/stage2.sh`, and evaluation scripts write the text logs stored under `results/`.
 
 <details>
 <summary>Show reproduction commands and repository layout</summary>
@@ -109,11 +128,23 @@ python tests/test_followup.py                  # follow-up statistics unit tests
 | `src/` | Data loading, PFN/EFN models, training, scoring, uncertainty procedure, statistical tests, figures |
 | `scripts/` | Training run definitions (`stage2.sh`) and website data export (`export_site_data.py`) |
 | `tests/` | Verification against ATLAS's `calc.py` and follow-up statistical checks |
-| `docs/` | Technical note (`NOTE.md`), protocols (`SPEC.md`, `FOLLOWUP.md`), figures and README media |
+| `docs/` | Technical note (`NOTE.md`), study protocol (`SPEC.md`), figures and README media |
 | `results/` | Text logs backing every reported number |
 | `web/` | Next.js source for [jet-shift.vercel.app](https://jet-shift.vercel.app) |
 
 </details>
+
+---
+
+## Stack and compute
+
+| Layer | Tools and environment |
+|---|---|
+| Data and preprocessing | Python 3.11, HDF5, h5py 3.16.0, NumPy 2.4.6, CERN Open Data (record 80030) |
+| Model and training | PyTorch 2.15.0, Particle Flow Network (754,501 params), Adam |
+| Evaluation and statistics | SciPy 1.17.1, scikit-learn (tests), matplotlib 3.11.2, 200-replica joint bootstrap |
+| Training hardware | Lenovo Legion 7i (NVIDIA RTX 5070 Laptop GPU), NVIDIA T4 GPUs via Google Colab Pro |
+| Research website | Next.js 16.5, React 19, TypeScript 6, Tailwind CSS 4, Canvas 2D, D3 (`d3-scale`, `d3-shape`), Motion, Vercel |
 
 ---
 
