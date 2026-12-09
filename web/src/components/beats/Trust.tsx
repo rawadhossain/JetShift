@@ -1,7 +1,7 @@
 import { Fold, Term } from "@/components/kit";
 import { R, pm } from "@/lib/data";
 
-const { repro, floor, setup } = R;
+const { repro, floor, setup, story } = R;
 
 // jet pairs for the twins drawing: where each original sits, and how far its reprocessed copy drifts
 const TWINS = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ x: 34 + i * 30, dx: [3, -4, 2, 5, -3, 4, -2][i] }));
@@ -80,8 +80,8 @@ export function Trust() {
             {TWINS.map((t) => (
               <g key={t.x}>
                 <line x1={t.x} y1={58} x2={t.x + t.dx} y2={118} stroke="var(--line-strong)" />
-                <circle cx={t.x} cy={52} r={7} fill="var(--all)" />
-                <circle cx={t.x + t.dx} cy={124} r={7} fill="var(--bg)" stroke="var(--all)" strokeWidth={1.6} />
+                <circle cx={t.x} cy={52} r={7} fill="var(--muted)" />
+                <circle cx={t.x + t.dx} cy={124} r={7} fill="var(--bg)" stroke="var(--muted)" strokeWidth={1.6} />
               </g>
             ))}
             <text x={20} y={160} fontSize={11} fill="var(--faint)">its reprocessed twin</text>
@@ -89,7 +89,21 @@ export function Trust() {
         </Item>
       </ul>
 
-      <p className="mt-14 flex max-w-2xl gap-3 text-[15px] leading-relaxed text-muted">
+      <dl className="mt-16 flex flex-wrap gap-x-10 gap-y-4 border-t border-line pt-6 text-sm text-faint" aria-label="What went into this">
+        {[
+          [story.trainings.d, "trainings in these results"],
+          [`${setup.test_jets.d} million`, "test jets, the same every time"],
+          [story.samples.d, "jet samples each network was scored on, nominal and varied"],
+          [setup.replicas.d, "bootstrap resamples per network"],
+        ].map(([n, what]) => (
+          <div key={what} className="flex items-baseline gap-2">
+            <dt className="font-mono text-fg tabular">{n}</dt>
+            <dd>{what}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <p className="mt-10 flex max-w-2xl gap-3 text-[15px] leading-relaxed text-muted">
         <svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true" className="mt-1 shrink-0 text-fg" fill="none" stroke="currentColor" strokeWidth="1.1">
           <rect x="2.2" y="5.2" width="7.6" height="5.4" rx="1.4" />
           <path d="M4 5.2V3.9a2 2 0 0 1 4 0v1.3" />
@@ -102,18 +116,18 @@ export function Trust() {
       <div className="mt-10 max-w-2xl">
         <Fold title="How we know">
           <p>
-            <strong>The reproduction.</strong> Our total uncertainty was {pm(repro.total, repro.total_err)}%, against {repro.atlas_total.d}% in
+            The reproduction&rsquo;s total uncertainty was {pm(repro.total, repro.total_err)}%, against {repro.atlas_total.d}% in
             ATLAS&rsquo;s published file. In {repro.bins_ok.d} of {repro.bins.d} jet-momentum ranges our values agreed within two error bars with
             values read by eye from ATLAS&rsquo;s figure. A second, simpler network did not reproduce ({repro.efn.d} against {repro.efn_atlas.d}),
             so it plays no part in any test.
           </p>
           <p>
-            <strong>The noise floor.</strong> Each simulation change is measured on its own set of jets, so sampling alone fakes some uncertainty.
+            Each simulation change is measured on its own set of jets, so sampling alone fakes some uncertainty.
             We split one set into two random halves and treated one as if it were a changed simulation. What comes out is the{" "}
             <Term id="noise-floor">noise floor</Term>.
           </p>
           <p>
-            <strong>Pairs and shared draws.</strong> Most detector changes are reprocessed copies of the same jets, which makes a{" "}
+            Most detector changes are reprocessed copies of the same jets, which makes a{" "}
             <Term id="paired">paired comparison</Term> possible. When we compared networks with each other, we resampled them all with the same{" "}
             {setup.replicas.d} random draws (a joint <Term id="bootstrap">bootstrap</Term>), so noise they share cancels out.
           </p>

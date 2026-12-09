@@ -27,9 +27,9 @@ export default function About() {
   notFound();
   return (
     <div className="mx-auto max-w-[76rem] px-5 pb-8 pt-28 sm:px-8 md:pt-40">
-      <p className="text-sm text-faint">About</p>
-      <h1 className="mt-4 font-display text-balance text-[2.25rem] leading-[1.04] sm:text-5xl lg:text-[3.75rem]">A student project about trust in a tagger</h1>
+      <h1 className="font-display text-balance text-[2.25rem] leading-[1.04] sm:text-5xl lg:text-[3.75rem]">About {SITE.name}</h1>
       <div className="mt-6 grid max-w-[34rem] gap-4 text-[1.0625rem] leading-relaxed text-muted md:text-lg">
+        <p>An independent study of how machine-learning jet taggers depend on simulation, using ATLAS open data.</p>
         <p>{SITE.name} is a research project by {SITE.author}, Islamic University of Technology, Dhaka.</p>
         <Todo>[Rawad to write: two or three sentences on who you are and what you study.]</Todo>
       </div>

@@ -18,7 +18,7 @@ const CODES: [string, React.ReactNode][] = [
   ["Stage 2 (pre-registered)", "the first test (rules written before the results)"],
   ["Experiment A / B / C", "data knob / information knob / repeat trainings"],
   ["rule 1, 2, 3", "resolution rule per component; pairwise comparison; trend test of H0"],
-  ["Locked follow-up (F1-F3)", "the follow-up test, also written down before it ran"],
+  ["Locked follow-up (F1-F3)", "the second test, also written down before it ran"],
   ["F1", "How much does retraining change things?"],
   ["F2", "Same accuracy, different robustness?"],
   ["F3", "Do luckier trainings cost robustness?"],
@@ -178,7 +178,6 @@ export default function Researchers() {
         <a className={link} href={SITE.note}>
           technical note
         </a>
-        . Every result on this site is generated from the text logs in the repository and checked against them when the site is built.
       </p>
 
       <nav aria-label="On this page" className="sticky top-14 z-20 -mx-5 mt-8 overflow-x-auto bg-bg/90 px-5 py-2 backdrop-blur lg:hidden">
@@ -224,6 +223,10 @@ export default function Researchers() {
               kept, and components are added in quadrature into cluster, track, modelling and scale, and those into the total. Added on top: noise
               floors from a random-halves null test, paired detector components (jets matched by event number, label, transverse momentum and
               pseudorapidity), and a {setup.replicas.d}-replica joint bootstrap shared by all models.
+            </Prose>
+            <Prose>
+              The rules and when each was fixed are dated in <C>docs/DECISIONS.md</C> and in Table 1 of the note. Those times come from our own git
+              commits and file timestamps, not from an independent record, and one person both ran the experiments and wrote the rules.
             </Prose>
           </Block>
 

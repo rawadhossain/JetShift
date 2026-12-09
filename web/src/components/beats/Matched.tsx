@@ -5,7 +5,7 @@ import { Chip, Fold, KeyNumber, Term, useStep } from "@/components/kit";
 import { CAPTION, MatchedChart, POINTS } from "@/components/charts/MatchedChart";
 import { Table } from "@/components/charts/chart";
 import { GapChart, type Row } from "@/components/charts/GapChart";
-import { R, abs, pm, runs, words } from "@/lib/data";
+import { R, abs, one, pm, pm1, runs, words } from "@/lib/data";
 
 const { f2, groups, setup, explore, h0, story } = R;
 const c20 = `${setup.hardest.d} hardest particles`;
@@ -26,30 +26,30 @@ const BINS: Row[] = explore.bins.map((b) => ({ label: `${b.lo.d} to ${b.hi.d} Ge
 const STEPS = [
   {
     cue: "Accuracy",
-    big: pm(f2.r50.diff, f2.r50.err),
+    big: pm1(f2.r50.diff, f2.r50.err),
     text: (
       <>
-        <strong>Accuracy first.</strong> Three fresh trainings of each set-up land close together. Under a rule we fixed in advance, this gap in{" "}
-        <Term id="r50">background rejection</Term> counts as matched.
+        The fresh trainings of each set-up land close together in <Term id="r50">background rejection</Term>. Under a rule we fixed in advance,
+        this gap counts as matched.
       </>
     ),
   },
   {
     cue: "Uncertainty",
-    big: `${groups.c20_deciding.model.d}% vs ${groups.all_1M_deciding.model.d}%`,
+    big: `${one(groups.c20_deciding.model).d}% vs ${one(groups.all_1M_deciding.model).d}%`,
     text: (
       <>
-        <strong>Then the uncertainty.</strong> The set-up that sees only the {c20} leans less on the simulation: its{" "}
-        <Term id="modelling-uncertainty">modelling uncertainty</Term> is lower.
+        The set-up that sees only the {c20} leans less on the simulation: its <Term id="modelling-uncertainty">modelling uncertainty</Term> is
+        lower.
       </>
     ),
   },
   {
     cue: "Adjusted",
-    big: `${abs(f2.adjusted)} lower`,
+    big: `${abs(one(f2.adjusted))} lower`,
     text: (
       <>
-        <strong>Allowing for the small accuracy gap.</strong> Slide the all-particle group along its own data path to the same accuracy. The gap
+        To allow for the small accuracy gap that remains, slide the all-particle group along its own data path to the same accuracy. The gap
         shrinks, but it stays.
       </>
     ),
@@ -70,16 +70,27 @@ export function Matched() {
             Same accuracy, different robustness
           </h2>
           <div className="mt-6">
-            <Chip kind="followup" />
+            <Chip kind="second" />
           </div>
         </div>
-        <KeyNumber leaf={f2.model.diff}>
-          <p>points lower modelling uncertainty for the {c20}, at matched accuracy (± {f2.model.err.d}).</p>
+        <KeyNumber leaf={one(f2.model.diff)}>
+          <p>points lower modelling uncertainty for the {c20}, at matched accuracy (± {one(f2.model.err).d}).</p>
           <p className="mt-3 border-t border-line pt-3 text-faint">
-            Total uncertainty: {abs(f2.total.diff)} ± {f2.total.err.d} points lower. Reported, not tested.
+            Total uncertainty: {abs(one(f2.total.diff))} ± {one(f2.total.err).d} points lower. Reported, not tested.
           </p>
         </KeyNumber>
       </header>
+
+      <div className="lede mt-14 max-w-2xl">
+        <p>
+          In the first test, a network that sees only the {c20}, trained on {setup.sizes[2].d} million jets, sorted about as well as one that sees
+          every particle, trained on {setup.sizes[1].d} million. Yet it seemed less sensitive to the simulation. One training proves nothing, so we
+          wrote new rules and trained {words(groups.c20_deciding.runs.length)} fresh copies of each.
+        </p>
+        <p>
+          One caution from the start: the two set-ups differ in two ways, the particles they see and the amount of data they learned from.
+        </p>
+      </div>
 
       <div className="relative mt-16 flex flex-col md:mt-20 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
         <div className="sticky top-14 z-10 -mx-5 bg-bg px-5 pb-6 pt-3 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_88%,transparent)] md:static md:[mask-image:none] md:order-2 md:mx-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
@@ -122,8 +133,7 @@ export function Matched() {
       <div className="mt-8 grid gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
         <div className="lede">
           <p>
-            For this pair, <strong>accuracy alone did not decide how much the tagger leaned on simulation.</strong> The follow-up test confirmed it
-            under rules written before its trainings ran.
+            For this pair, <strong>accuracy alone did not decide how much the tagger leaned on simulation.</strong> The second test confirmed it.
           </p>
         </div>
         <div className="flex gap-4 rounded-2xl border border-c20/25 bg-c20/[0.06] p-5 text-[15px] leading-relaxed">
@@ -148,28 +158,30 @@ export function Matched() {
         <GapChart rows={PARTS} label="Bar chart: modelling and detector parts of the uncertainty, hardest-20 set-up minus all-particle set-up" />
       </section>
 
+      <div className="lede mt-14 max-w-2xl">
+        <p>Taken together, the three tests say something about what &ldquo;better&rdquo; means for a tagger.</p>
+      </div>
+
       <div className="mt-14 md:ml-[calc(5/12*100%+1.6rem)]">
         <Fold title="How we know">
           <p>
-            <strong>Where the idea came from.</strong> In the first test, two single trainings happened to land close in accuracy (
-            {runs["30f_c20_s0"].r50.d} and {runs["10f_s0"].r50.d}) with modelling uncertainties of {story.hint_c20_model.d}% and{" "}
-            {story.hint_all_model.d}%. We spotted that after the fact, so it proved nothing. We wrote new rules and trained three fresh networks of
-            each kind. The two that gave us the idea are drawn hollow and were left out.
+            The two first-test trainings that gave us the idea scored {runs["30f_c20_s0"].r50.d} and {runs["10f_s0"].r50.d} in background
+            rejection, with modelling uncertainties of {story.hint_c20_model.d}% and {story.hint_all_model.d}%. We spotted the pattern after the fact.
+            Those two are drawn hollow in the chart and left out of the test.
           </p>
           <p>
-            <strong>What &ldquo;matched&rdquo; means.</strong> Fixed before training: two accuracies count as matched if their gap is no more than twice
-            its error. Matched means too close to tell apart, not identical.
+            &ldquo;Matched&rdquo; was defined before training: two accuracies count as matched if their gap is no more than twice its error. It means
+            too close to tell apart, not identical.
           </p>
           <p>
-            <strong>What had to hold.</strong> Matched accuracy; modelling uncertainty lower by more than the pre-set threshold ({f2.model.threshold.d});
-            and still lower after the adjustment. All three held. Total uncertainty is lower too, by {abs(f2.total.diff)} ± {f2.total.err.d} points,
-            but that was reported, not tested.
+            Three things had to hold: matched accuracy, modelling uncertainty lower by more than the threshold set in advance (
+            {one(f2.model.threshold).d} points), and still lower after the adjustment. All three held.
           </p>
         </Fold>
         <Fold title="The fine print">
           <p>
-            <strong>By jet momentum</strong> (an extra look, not planned). The {c20} set-up is lower in every one of the{" "}
-            {words(explore.bins.length)} ranges, by {abs(bins[0])} to {abs(bins.at(-1)!)} points. These errors leave out training noise, and above{" "}
+            Split by jet momentum (an extra look, not planned), the {c20} set-up is lower in every one of the {words(explore.bins.length)} ranges,
+            by {abs(one(bins[0]))} to {abs(one(bins.at(-1)!))} points. These errors leave out training noise, and above{" "}
             {explore.bins.find((b) => b.filled)!.lo.d} GeV (hatched) the signal part is filled in from lower momentum, so those ranges are not
             independent.
           </p>
@@ -177,16 +189,16 @@ export function Matched() {
             <GapChart rows={BINS} domain={[-12, 2]} label="Bar chart: modelling uncertainty difference in each jet-momentum range, hardest-20 minus all particles" />
           </div>
           <p>
-            <strong>How firm the adjustment is</strong> (also an extra look). Its slope was fixed in advance from two single trainings. The result would
-            stop passing above a slope of about {explore.fail_slope.d}, and that slope&rsquo;s own error is about {explore.slope_err.d}, so the margin is
-            thin. Less noisy estimates ({explore.slopes.five_vs_s0.slope.d} and {explore.slopes.five_vs_four.slope.d}) make the test easier to pass. The
-            verdict uses the slope fixed in advance.
+            The adjustment is less firm than it looks (another extra look). Its slope was fixed in advance from two single trainings. The result
+            would stop passing above a slope of about {explore.fail_slope.d}, and that slope&rsquo;s own error is about {explore.slope_err.d}, so the
+            margin is thin. Less noisy estimates ({one(explore.slopes.five_vs_s0.slope).d} and {one(explore.slopes.five_vs_four.slope).d}) make the
+            test easier to pass. The verdict uses the slope fixed in advance.
           </p>
           <p>
-            <strong>A possible explanation, not a proven one.</strong> Soft particles may carry details that <Term id="pythia">Pythia</Term> and{" "}
+            A possible explanation: soft particles may carry details that <Term id="pythia">Pythia</Term> and{" "}
             <Term id="herwig">Herwig</Term> describe differently, so a network that never sees them leans less on that choice. Our data don&rsquo;t
             show this: training size changed too, and in the first test dropping only the very soft particles didn&rsquo;t lower modelling
-            uncertainty (that network sat {h0.pulls.model.f002.diff.d} points above the path).
+            uncertainty (that network sat {one(h0.pulls.model.f002.diff).d} points above the path).
           </p>
         </Fold>
         <button

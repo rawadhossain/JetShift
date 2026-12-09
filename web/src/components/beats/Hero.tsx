@@ -8,7 +8,7 @@ export function Hero() {
           Does a better jet tagger have to be a more fragile one?
         </h1>
         <p className="mt-6 max-w-md text-pretty text-lg leading-relaxed text-muted md:text-xl">
-          We trained the same AI again and again on ATLAS open data to find out.
+          We retrained one jet tagger on ATLAS Open Data to see how training and input choices affect its modelling uncertainty.
         </p>
         <a
           href="#problem"

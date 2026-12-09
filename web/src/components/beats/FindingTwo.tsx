@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Chip, Fold, KeyNumber, Term } from "@/components/kit";
 import { COLAB, LAP, RATIOS, RetrainChart, SpreadRatios, where } from "@/components/charts/RetrainChart";
 import { Table } from "@/components/charts/chart";
-import { R, abs, pm, runs, words } from "@/lib/data";
+import { R, abs, one, pm, pm1, runs, words } from "@/lib/data";
 
 const { f1, groups, setup, story } = R;
 const five = groups.all_3M.runs;
@@ -24,19 +24,22 @@ export function FindingTwo() {
             Retraining changes things a lot
           </h2>
           <div className="mt-6">
-            <Chip kind="followup" />
+            <Chip kind="second" />
           </div>
         </div>
-        <KeyNumber leaf={f1.R50.ratio}>
-          Repeat trainings from new random starts spread about eight times more in accuracy than the measurement error alone.
+        <KeyNumber leaf={story.noise_x} unit="×">
+          more spread in accuracy between repeat trainings than the measurement error of any one of them.
         </KeyNumber>
       </header>
 
       <div className="mt-16 grid grid-cols-[minmax(0,1fr)] gap-10 md:mt-20 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-16">
         <div className="lede">
           <p>
-            We trained the same network on the same {setup.sizes[2].d} million jets {n} times, changing only the{" "}
-            <Term id="random-seed">random start</Term>. <strong>Accuracy landed far apart, while each measurement was sharp.</strong>
+            If most of the error is training noise, how big is that noise? We trained the same network {n} times on the same {setup.sizes[2].d}{" "}
+            million jets, changing only the <Term id="random-seed">random start</Term>.
+          </p>
+          <p>
+            <strong>Accuracy landed far apart, while each measurement was sharp.</strong>
           </p>
         </div>
         <RetrainChart />
@@ -45,11 +48,15 @@ export function FindingTwo() {
       <div className="mt-20 grid grid-cols-[minmax(0,1fr)] gap-10 md:mt-28 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-16">
         <div className="lede">
           <p>
-            <strong>The uncertainties move too.</strong> Total uncertainty spreads about twice its measurement error, so a gap between two single
-            trainings can be training noise.
+            The uncertainties move too. Total uncertainty spreads about twice its measurement error, so a gap between two single trainings can be
+            nothing more than training noise.
           </p>
         </div>
         <SpreadRatios />
+      </div>
+
+      <div className="lede mt-14 max-w-2xl">
+        <p>With the noise measured, we could give the {setup.hardest.d}-particle hint a fair test.</p>
       </div>
 
       <div className="mt-14 md:ml-[calc(5/12*100%+1.6rem)]">
@@ -57,18 +64,19 @@ export function FindingTwo() {
           <p>
             {words(five.length - COLAB.length).replace(/^./, (c) => c.toUpperCase())} of the trainings ran on a laptop and {words(COLAB.length)} on
             Google Colab. <Term id="significance">No difference was detected</Term> in any number. The check is loose, though: an offset as large as{" "}
-            {f1.R50.bound.d} in background rejection, {f1.total.bound.d} points in total uncertainty or {f1.model.bound.d} in modelling uncertainty
-            could have gone unnoticed with {n} trainings. The measured accuracy offset was {pm(f1.R50.offset, f1.R50.offset_err)}.
+            {one(f1.R50.bound).d} in background rejection, {one(f1.total.bound).d} points in total uncertainty or {one(f1.model.bound).d} in
+            modelling uncertainty could have gone unnoticed with {n} trainings. The measured accuracy offset was{" "}
+            {pm1(f1.R50.offset, f1.R50.offset_err)}.
           </p>
           <p>
-            Rerunning one Colab training from the identical random start on the laptop moved accuracy by {abs(f1.R50.lap)} ± {f1.R50.lap_err.d},
-            about as much as a fresh start, while total uncertainty moved by only {abs(f1.total.lap)} ± {f1.total.lap_err.d}. Our untested guess:
-            tiny rounding differences between machines grow during training.
+            Rerunning one Colab training from the identical random start on the laptop moved accuracy by {abs(one(f1.R50.lap))} ±{" "}
+            {one(f1.R50.lap_err).d}, about as much as a fresh start, while total uncertainty moved by only {abs(one(f1.total.lap))} ±{" "}
+            {one(f1.total.lap_err).d}. Our untested guess: tiny rounding differences between machines grow during training.
           </p>
         </Fold>
         <Fold title="Do luckier trainings cost robustness?">
           <div className="mb-3">
-            <Chip kind="followup-descriptive" />
+            <Chip kind="second-descriptive" />
           </div>
           <p>
             Across the {n} trainings, the ones that happened to reach higher accuracy did not carry more uncertainty. If anything they carried
@@ -92,13 +100,13 @@ export function FindingTwo() {
         </Fold>
         <Fold title="The fine print">
           <p>
-            <strong>For scale.</strong> ATLAS&rsquo;s own error for this network implies a spread of about {f1.atlas_sd_stat_removed.d} to{" "}
-            {f1.atlas_sd_max.d} for one training. Ours is similar in size. That is not a test of agreement: ATLAS trained on {setup.sizes[3].d}{" "}
+            ATLAS&rsquo;s own error for this network implies a spread of about {one(f1.atlas_sd_stat_removed).d} to {one(f1.atlas_sd_max).d}{" "}
+            for one training, similar in size to ours. That is not a test of agreement: ATLAS trained on {setup.sizes[3].d}{" "}
             million jets and we on {setup.sizes[2].d} million, and both spreads are uncertain themselves.
           </p>
           <p>
-            <strong>Where measurement error wins.</strong> For extra radiation the ratio is {f1.scale.ratio.d}: retraining moves it less than its
-            own measurement error. And {n} trainings give only a rough measure of any spread.
+            Extra radiation is the one place where measurement error wins: its ratio is {one(f1.scale.ratio).d}, so retraining moves it less than
+            its own measurement error. And {n} trainings give only a rough measure of any spread.
           </p>
         </Fold>
         <button

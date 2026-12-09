@@ -1,5 +1,5 @@
 import { Term } from "@/components/kit";
-import { R, words } from "@/lib/data";
+import { KIND, R, words, type Kind } from "@/lib/data";
 import { SITE } from "@/site";
 
 const { setup } = R;
@@ -10,7 +10,7 @@ const GLYPHS = {
   data: (
     <>
       <path d="M8 60 C40 56 60 30 112 18" className="stroke-all" />
-      <path d="M8 44 H112" className="stroke-c20" strokeDasharray="3 5" />
+      <path d="M8 44 H112" className="stroke-fg/40" strokeDasharray="3 5" />
     </>
   ),
   noise: (
@@ -19,7 +19,7 @@ const GLYPHS = {
         <circle key={x} cx={x} cy={40 + ((i * 7) % 13) - 6} r="3.2" className="fill-all/70 stroke-none" />
       ))}
       <path d="M56 22 V58 M52 22 H60 M52 58 H60" className="stroke-fg/40" />
-      <path d="M57 34 H63 M60 30 V38" className="stroke-c20" />
+      <path d="M57 34 H63 M60 30 V38" className="stroke-fg" />
     </>
   ),
   route: (
@@ -33,24 +33,27 @@ const GLYPHS = {
   ),
 };
 
-const LESSONS: { glyph: keyof typeof GLYPHS; href: string; title: string; text: string }[] = [
+const LESSONS: { glyph: keyof typeof GLYPHS; kind: Kind; href: string; title: string; text: string }[] = [
   {
     glyph: "data",
+    kind: "first",
     href: "#more-data",
-    title: "More data bought accuracy, not robustness",
-    text: "Within one kind of network, the uncertainty did not shrink as the tagger got better. The planned test could not tell whether accuracy alone sets the cost.",
+    title: "More data improved sorting, but not the uncertainty",
+    text: "Within one kind of network, the uncertainty did not shrink as the tagger got better. The test could not tell whether accuracy alone sets the cost.",
   },
   {
     glyph: "noise",
+    kind: "second",
     href: "#retraining",
     title: "Retraining moves the numbers most",
-    text: "A new random start moved accuracy about eight times more than its measurement error, and the uncertainties about twice as much. One training per model is not enough to compare two.",
+    text: "A new random start moved accuracy about eight times more than its measurement error, and the uncertainties about twice as much. One training per model is too few to compare two models.",
   },
   {
     glyph: "route",
+    kind: "second",
     href: "#matched",
     title: "The route to accuracy mattered, for one pair",
-    text: "Two set-ups matched in accuracy under a rule we fixed in advance differed by about four points in modelling uncertainty. They differ in the particles seen and in training size, so we cannot yet say why.",
+    text: "Two set-ups with matched accuracy differed by about four points in modelling uncertainty. They also differ in the particles seen and in training size, so we cannot yet say why.",
   },
 ];
 
@@ -63,9 +66,9 @@ const LIMITS = [
   ],
   [
     "How large training noise is, precisely.",
-    `${words(R.groups.all_3M.runs.length).replace(/^./, (c) => c.toUpperCase())} repeat trainings, and three per group in the follow-up, leave the spreads uncertain by tens of percent.`,
+    `${words(R.groups.all_3M.runs.length).replace(/^./, (c) => c.toUpperCase())} repeat trainings, and three per group in the second test, leave the spreads uncertain by tens of percent.`,
   ],
-  ["That laptop and cloud training are equivalent.", "No difference was detected, but the bounds are wide."],
+  ["Whether laptop and cloud trainings match.", "We saw no difference, but the check was too loose to rule one out."],
 ];
 
 const NEXT = [
@@ -90,8 +93,8 @@ export function Meaning() {
               <svg viewBox="0 0 120 84" className="h-24 w-36 fill-none [&_*]:[stroke-width:2] [&_*]:[stroke-linecap:round]" aria-hidden>
                 {GLYPHS[l.glyph]}
               </svg>
-              <span className="mt-8 font-mono text-xs text-faint" data-nocheck>
-                0{i + 1}
+              <span className="mt-8 text-xs text-faint">
+                <span className="font-mono" data-nocheck>0{i + 1}</span> · {KIND[l.kind].label}
               </span>
               <h3 className="mt-2 text-lg font-medium leading-snug">{l.title}</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-muted">{l.text}</p>
@@ -105,14 +108,12 @@ export function Meaning() {
         <p className="text-sm text-faint">Beyond physics</p>
         <div className="lede space-y-5">
           <p>
-            <strong>Any model trained on simulation and used on real data faces a </strong>
-            <Term id="distribution-shift">distribution shift</Term>
-            <strong>.</strong> The data it meets are not quite the data it learned from, and accuracy on the training side does not
-            say how much it will be thrown.
+            A model trained on simulation and used on real data faces a <Term id="distribution-shift">distribution shift</Term>: the data it meets
+            are not quite the data it learned from. High accuracy on simulated data does not tell you how much of it survives that shift.
           </p>
           <p>
-            Differences between repeat trainings can also be larger than the error of a single measurement. Compare two models on
-            one training each, with only a statistical error, and that noise can pass for a real difference.
+            Repeat trainings of one model can also differ by more than the error on any single measurement. Compare two models on one training
+            each, and that noise can pass for a real difference.
           </p>
         </div>
       </div>

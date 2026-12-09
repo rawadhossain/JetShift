@@ -4,22 +4,22 @@ import { useState } from "react";
 import { Chip, Fold, KeyNumber, Term, useStep } from "@/components/kit";
 import { CAPTION, DataPathChart, PATH, REDUCED } from "@/components/charts/DataPathChart";
 import { Table } from "@/components/charts/chart";
-import { R, abs, runs, words } from "@/lib/data";
+import { R, abs, one, runs, words } from "@/lib/data";
 
-const { h0, setup } = R;
+const { h0, setup, story } = R;
 const [small, , mid, big] = PATH.map((p) => runs[p.tag]);
 const c20 = h0.pulls.model.c20;
 // the largest of the six distances from the path, in units of its error
 const worst = [...Object.values(h0.pulls.total), ...Object.values(h0.pulls.model)].reduce((a, b) => (b.pull.v > a.pull.v ? b : a)).pull;
 
-const STEPS = [
+const STEPS: { key?: string; cue: string; text: React.ReactNode }[] = [
   {
     key: small.r50.d,
     cue: `background rejection with ${setup.sizes[0].d} million jets`,
     text: (
       <>
-        <strong>Start small.</strong> Trained on {setup.sizes[0].d} million jets, the network scores {small.r50.d} in{" "}
-        <Term id="r50">background rejection</Term>. Its total uncertainty is {small.total.d}%.
+        Trained on {setup.sizes[0].d} million jets, the network scores {small.r50.d} in <Term id="r50">background rejection</Term>. Its total
+        uncertainty is {one(small.total).d}%.
       </>
     ),
   },
@@ -28,28 +28,27 @@ const STEPS = [
     cue: `with ${setup.sizes[3].d} million jets`,
     text: (
       <>
-        <strong>Add data.</strong> Each step up in data sorts better. The uncertainty doesn&rsquo;t come down with it: {mid.total.d}% at{" "}
-        {setup.sizes[2].d} million jets, {big.total.d}% at {setup.sizes[3].d} million.
+        Each step up in data sorts better, but the uncertainty doesn&rsquo;t come down with it: {one(mid.total).d}% at {setup.sizes[2].d} million
+        jets, {one(big.total).d}% at {setup.sizes[3].d} million.
       </>
     ),
   },
   {
-    key: `${h0.threshold.d}×`,
-    cue: "its own error: how far from the path counts as off it",
+    key: `${story.off_path.d} of ${story.reduced.d}`,
+    cue: "networks with less information that left the path",
     text: (
       <>
-        <strong>Take information away.</strong> {words(REDUCED.length).replace(/^./, (c) => c.toUpperCase())} networks saw less of each jet. We fixed in
-        advance that one counts as off the path only beyond {h0.threshold.d} times its error. None was.
+        {words(REDUCED.length).replace(/^./, (c) => c.toUpperCase())} more networks each saw less of every jet. We fixed in advance that a network counts as off the path only beyond {h0.threshold.d}{" "}
+        times its error. None of them went that far.
       </>
     ),
   },
   {
-    key: words(R.atlas.length),
     cue: "published ATLAS taggers, for context",
     text: (
       <>
-        <strong>ATLAS&rsquo;s own taggers, for scale.</strong> Among very different networks, the best sorter also carries the most
-        uncertainty. They were measured without pairing, so they sit outside the test.
+        ATLAS&rsquo;s own taggers give a sense of scale. Across very different networks, the best sorter also carries the most uncertainty. They
+        were measured without pairing, so they sit outside the test.
       </>
     ),
   },
@@ -71,15 +70,20 @@ export function FindingOne() {
             <Chip kind="first" />
           </div>
         </div>
-        <KeyNumber leaf={big.r50}>
-          <p>
-            background rejection with {setup.sizes[3].d} million training jets, up from {small.r50.d} with {setup.sizes[0].d} million.
-          </p>
+        <KeyNumber leaf={big.r50} from={small.r50}>
+          <p>background rejection, going from {setup.sizes[0].d} to {setup.sizes[3].d} million training jets.</p>
           <p className="mt-2 text-faint">
-            Total uncertainty: {small.total.d}% then {big.total.d}%.
+            Uncertainty {one(small.total).d}% → {one(big.total).d}%
           </p>
         </KeyNumber>
       </header>
+
+      <div className="lede mt-14 max-w-2xl">
+        <p>
+          The first test went straight at the accuracy-only idea. We made one network sort better by giving it more data, which traces a path from
+          accuracy to uncertainty, then checked whether networks that see less of each jet fall on that same path.
+        </p>
+      </div>
 
       <div className="relative mt-16 flex flex-col md:mt-20 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
         <div className="sticky top-14 z-10 -mx-5 bg-bg px-5 pb-6 pt-3 md:static md:order-2 md:mx-0 md:bg-transparent md:p-0">
@@ -99,9 +103,11 @@ export function FindingOne() {
             >
               <div className="max-w-sm">
                 <p className="flex flex-wrap items-baseline gap-x-3 md:block">
-                  <span className="font-mono text-2xl text-faint transition-colors duration-500 ease-out group-data-[active=true]:text-fg md:block md:text-3xl" aria-hidden="true">
-                    {s.key}
-                  </span>
+                  {s.key && (
+                    <span className="font-mono text-2xl text-faint transition-colors duration-500 ease-out group-data-[active=true]:text-fg md:block md:text-3xl" aria-hidden="true">
+                      {s.key}
+                    </span>
+                  )}
                   <span className="text-sm text-faint md:mt-1 md:block">{s.cue}</span>
                 </p>
                 <p className="mt-3 text-lg md:mt-5 leading-relaxed text-faint transition-colors duration-500 ease-out group-data-[active=true]:text-muted [&_strong]:font-medium [&_strong]:transition-colors [&_strong]:duration-500 group-data-[active=true]:[&_strong]:text-fg">
@@ -117,7 +123,7 @@ export function FindingOne() {
       <div className="mt-8 grid gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
         <div className="lede">
           <p>
-            <strong>More data bought accuracy, not robustness.</strong> The test did not reject the idea that robustness follows from{" "}
+            <strong>More data improved the sorting but didn&rsquo;t bring the uncertainty down.</strong> The test did not reject the idea that robustness follows from{" "}
             <Term id="accuracy-only">accuracy alone</Term>, but it was a weak test.
           </p>
         </div>
@@ -127,40 +133,47 @@ export function FindingOne() {
           </svg>
           <p className="text-muted">
             <strong className="font-medium text-fg">The closest call was too close to tell.</strong> The network that sees only the {setup.hardest.d}{" "}
-            hardest particles sat {abs(c20.diff)} points below the path in modelling uncertainty, about a fifth of its value. But its error was{" "}
-            {c20.err.d} points, so this design could not resolve an effect that size.
+            hardest particles sat {abs(one(c20.diff))} points below the path in modelling uncertainty, about a fifth of its value. But its error was{" "}
+            {one(c20.err).d} points, so this design could not resolve an effect that size.
           </p>
         </div>
+      </div>
+
+      <div className="lede mt-14 max-w-2xl">
+        <p>
+          Two things stood out. The error bars were mostly training noise, and that {setup.hardest.d}-particle network sat further below the path
+          than any other. We followed up both.
+        </p>
       </div>
 
       <div className="mt-14 md:ml-[calc(5/12*100%+1.6rem)]">
         <Fold title="How we know">
           <p>
-            <strong>The data path.</strong> One kind of network, the <Term id="pfn">particle flow network</Term>, trained on {setup.sizes[0].d},{" "}
-            {setup.sizes[1].d}, {setup.sizes[2].d} and {setup.sizes[3].d} million jets. Between neighbouring points the path is a straight line against
-            the logarithm of background rejection, fixed before any result was seen.
+            The path is one kind of network, the <Term id="pfn">particle flow network</Term>, trained on {setup.sizes[0].d}, {setup.sizes[1].d},{" "}
+            {setup.sizes[2].d} and {setup.sizes[3].d} million jets. Between neighbouring points it is a straight line against the logarithm of
+            background rejection, fixed before any result was seen.
           </p>
           <p>
-            <strong>The test.</strong> Each network with information taken away was compared with what the path predicts at its own accuracy,
-            for total and for modelling uncertainty. That is six comparisons, so the bar was set at {h0.threshold.d} times the error rather than
-            two. The largest distance was {worst.d} times its error.
+            Each network with information taken away was compared with what the path predicts at its own accuracy, once for total and once for
+            modelling uncertainty. Six comparisons raise the bar from two times the error to {h0.threshold.d}. The largest distance was{" "}
+            {one(worst).d} times its error.
           </p>
           <p>
-            <strong>Why the errors are large.</strong> Most of the error is training noise, which we could only estimate from three{" "}
-            <Term id="random-seed">repeat trainings</Term>. The path is also steep there, so a small wobble in accuracy moves the expected
+            The errors are large for two reasons. Most of the error is training noise, which we could only estimate from three{" "}
+            <Term id="random-seed">repeat trainings</Term>. And the path is steep there, so a small wobble in accuracy moves the expected
             uncertainty a lot.
           </p>
         </Fold>
         <Fold title="The fine print">
           <p>
-            <strong>ATLAS&rsquo;s points are context only.</strong> They are read from ATLAS&rsquo;s published figure, for different kinds of
-            network, and ATLAS measured the detector parts without pairing jets. Compare the overall pattern, not single points. ATLAS published
-            no modelling-only value per tagger. The figure puts ATLAS&rsquo;s particle flow network at {R.atlas[4].r50.d}, while ATLAS&rsquo;s
-            table gives {R.repro.atlas_r50.d}; the reproduction check compares against the table.
+            ATLAS&rsquo;s points are context only. We read them off ATLAS&rsquo;s published figure; they are different kinds of network, and ATLAS
+            measured the detector parts without pairing jets, so compare the overall pattern, not single points. ATLAS published no modelling-only
+            value per tagger. The figure puts their particle flow network at {R.atlas[4].r50.d} and their table at {R.repro.atlas_r50.d}; our
+            reproduction check uses the table.
           </p>
           <p>
-            <strong>One training per point.</strong> Each point on the path is a single training. Finding two shows how much a single training
-            can move, and that averaging repeat trainings keeps the path&rsquo;s direction.
+            Each point on the path is a single training. Finding two shows how far one training can move, and that averaging repeat trainings
+            keeps the path&rsquo;s direction.
           </p>
         </Fold>
         <button

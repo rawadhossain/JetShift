@@ -49,8 +49,9 @@ export function Question() {
             <span className="text-accent">{efn.r50_round.d}</span>, with about <span className="text-accent">{efn.total_round.d}%</span>.
           </p>
           <p>
-            The two routes in the drawing are the ones we tried: training on more jets, and showing the network only the{" "}
-            <span className="text-accent">{setup.hardest.d}</span> hardest particles of each jet.
+            The drawing shows the two routes we compared: more training data with every particle, and only the{" "}
+            <span className="text-accent">{setup.hardest.d}</span> hardest particles of each jet, given more training data than the all-particle
+            network it was compared with.
           </p>
         </Fold>
       </div>
