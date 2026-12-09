@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/* Dark only. Data colours (--all blue, --c20 amber, --atlas grey) keep their meaning everywhere;
+   --accent is the interface colour (buttons, links, focus, progress) and never marks data.
+   Text roles: fg, muted, faint. All pass WCAG AA on --bg. */
+:root {
+  --bg: #0a0c11;
+  --surface: #10131a;
+  --raised: #171b24;
+  --fg: #e9ebf0;
+  --muted: #a6aebd;
+  --faint: #7c8598;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --all: #6cb4ff;
+  --c20: #f2a93b;
+  --atlas: #8e96a8;
+  --accent: #7af0c4;
+  --glass: rgb(10 12 17 / 0.9);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-all: var(--all);
+  --color-c20: var(--c20);
+  --color-atlas: var(--atlas);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, monospace;
+  --ease-out: var(--ease);
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Faint film grain, fixed so it never repaints on scroll. */
+body {
+  position: relative;
+  text-rendering: optimizeLegibility;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Headlines: Mona Sans opened up on its width axis. */
+.font-display {
+  font-stretch: 115%;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* The few lines of text next to each visual. */
+.lede p {
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.lede p + p {
+  margin-top: 0.875rem;
+}
+.lede strong {
+  color: var(--fg);
+  font-weight: 500;
+}
+@media (min-width: 768px) {
+  .lede p {
+    font-size: 1.125rem;
+  }
+}
+
+/* Expanders: the fine print stays on the page, folded away. */
+details.fine > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.fine > summary::-webkit-details-marker {
+  display: none;
+}
+details.fine[open] .chev {
+  transform: rotate(90deg);
+}
+details.fine p + p {
+  margin-top: 0.75rem;
+}
+
+.pop {
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: pop 180ms var(--ease);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* the hero's scroll cue: a short light sliding down a hairline */
+@keyframes cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+}
